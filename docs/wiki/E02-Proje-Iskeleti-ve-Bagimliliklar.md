@@ -60,8 +60,9 @@ Bu görevi bekleyenler:
 9. ruff ayarları: satır uzunluğu 100, kurallar `E, F, I, B, UP, SIM`.
 10. pre-commit hook'ları: `ruff`, `ruff-format`, `nbstripout`, `check-added-large-files` (1000 KB), `end-of-file-fixer`, `trailing-whitespace`, commit mesajı için `conventional-pre-commit`.
 11. pytest ayarları: `integration` ve `gpu` marker'ları; `gpu` testleri CI'da atlanır. Coverage `src/sugarcane` için.
-12. `CONTRIBUTING.md`: [Çalışma Kuralları](Calisma-Kurallari.md) sayfasına bağlantı ve kurulum adımları.
-13. `config`, `seed` ve `runinfo` için birim testleri.
+12. `.gitattributes`: `* text=auto eol=lf`. Windows ve Linux (CI, Colab) arasında satır sonu farkından doğan gereksiz diff'leri engeller.
+13. `CONTRIBUTING.md`: [Çalışma Kuralları](Calisma-Kurallari.md) sayfasına bağlantı ve kurulum adımları.
+14. `config`, `seed` ve `runinfo` için birim testleri.
 
 ## Kabul kriterleri
 

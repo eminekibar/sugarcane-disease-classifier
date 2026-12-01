@@ -75,20 +75,58 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 01.12.2026 · Repo ayarları
+- Yapılan: Repo private olarak açıldı. Yalnızca squash merge açık bırakıldı; squash commit başlığı PR başlığı, gövdesi boş. Merge sonrası branch otomatik siliniyor. Issues, Projects ve Wiki açık.
+- Neden: `main`'de her issue tek commit olsun ve commit mesajı Conventional Commits biçimindeki PR başlığı olsun. Squash gövdesi boş bırakıldı; PR şablonundaki kontrol listesi commit geçmişine girmesin.
+- Sonuç / çıktı: Merge commit ve rebase merge kapalı.
+- PR: Yok (repo ayarı)
+
+### 01.12.2026 · Etiketler ve milestone'lar
+- Yapılan: GitHub'ın varsayılan etiketleri silindi. 11 `area:*`, 4 `type:*` ve `blocked:external` etiketi oluşturuldu. M1–M5 milestone'ları bitiş tarihleriyle açıldı (Türkiye saatiyle 23:59).
+- Neden: Varsayılan etiketler (`enhancement`, `question` vb.) bizim sınıflandırmamızla çakışıyordu. Board'da alan ve türe göre filtreleme bu etiketlerle yapılıyor.
+- Sonuç / çıktı: 16 etiket, 5 milestone.
+- PR: Yok (repo ayarı)
+
+### 01.12.2026 · İlk commit'ler
+- Yapılan: `.gitignore`, README, issue şablonları (görev, iyileştirme önerisi; boş issue kapalı), PR şablonu ve `docs/wiki/` altındaki 31 sayfa `main`'e doğrudan push edildi.
+- Neden: Ruleset kurulmadan önceki tek doğrudan push. Repo boşken PR açılamıyor.
+- Sonuç / çıktı: `569f892 chore(repo): add gitignore, readme and github templates`, `b36113e docs(wiki): add project plan, working rules and task pages`
+- PR: Yok (ilk commit)
+
+### 01.12.2026 · Issue'lar ve bağımlılıklar
+- Yapılan: 27 görev issue olarak açıldı (#1–#27). Gövdeler wiki sayfasındaki Amaç ve Kabul kriterleri bölümlerinden üretildi; kabul kriterleri onay kutusu olarak yazıldı. 54 bağımlılık GitHub'ın "blocked by" ilişkisiyle girildi; gövdedeki bağımlılık listesi issue numaralarıyla bağlandı. Wiki sayfalarına issue bağlantıları yazıldı.
+- Neden: Issue ile wiki sayfası aynı kaynaktan üretildiği için ikisi arasında tutarsızlık oluşmuyor. "Blocked by" ilişkisi board'da engellenen işi elle takip etmeden gösteriyor.
+- Sonuç / çıktı: Emine'nin issue'ları `eminekibar` kullanıcısına atandı. Cemre'nin issue'ları, Cemre repoya eklenince atanacak.
+- PR: Yok (GitHub API)
+
+### 01.12.2026 · Project board
+- Yapılan: "Sugarcane Disease Classifier" projesi açıldı ve repoya bağlandı. Status seçenekleri `Backlog`, `Ready`, `In Progress`, `In Review`, `Done` olarak değiştirildi. `Priority` (P0/P1/P2), `Sorumlu`, `Start date`, `Target date` alanları eklendi. 27 issue eklendi, alanları plan tablosuna göre dolduruldu. Bağımlılığı olmayan C01 ve C02 `Ready`, E01 `In Progress`, diğerleri `Backlog`.
+- Neden: Kritik yoldaki görevler P0 olarak işaretlendi, böylece gecikme riski board'da ilk bakışta görülüyor. `Sorumlu` alanı, Cemre henüz repoda olmadığı için atama yapılamayan görevleri de gösteriyor. Tarih alanları Roadmap görünümü için.
+- Sonuç / çıktı: Proje bağlantısı: https://github.com/users/eminekibar/projects/17
+- PR: Yok (GitHub API)
+
+### 01.12.2026 · `main` ruleset'i
+- Yapılan: `main-protection` ruleset'i açıldı. İçeriği: silme ve force push engeli, lineer geçmiş, PR zorunluluğu, 1 onay, yeni push'ta eski onayın düşmesi, son push'u yapanın dışında birinin onayı, tüm yorumların çözülmesi, yalnızca squash merge. Bypass listesi boş.
+- Neden: Kurallar repo sahibine de uygulanıyor. Her değişikliği diğer üye görmeden `main`'e hiçbir şey giremez.
+- Sonuç / çıktı: `main`'e doğrudan push denemesi `GH013: Repository rule violations` hatasıyla reddedildi. Ruleset private repoda hatasız oluşturuldu; hesap planı ek işlem gerektirmedi.
+- PR: Yok (repo ayarı). Bu günlük kaydı ruleset sonrası ilk PR'dır.
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+Tamamlananlar: repo ayarları, etiketler, milestone'lar, şablonlar, wiki kaynakları, 27 issue ve bağımlılıkları, project board, `main` ruleset'i.
+
+Kalanlar:
+- GitHub Wiki'nin ilk sayfasının arayüzden oluşturulması ve sayfaların yayınlanması.
+- Cemre'nin `Write` rolüyle davet edilmesi ve görevlerinin atanması.
+- Board görünümleri (Board, Roadmap, "Benim işlerim") ve yerleşik iş akışları (otomatik ekleme, kapanınca `Done`). GitHub API görünüm ve iş akışı oluşturmayı desteklemediği için arayüzden yapılır.
+- Zorunlu status check'ler, [E03](E03-CI-Pipeline.md) iş akışları ilk kez çalıştıktan sonra ruleset'e eklenecek.
 
 ## Karşılaşılan sorunlar
 
 | Tarih | Sorun | Çözüm |
 |---|---|---|
+| 01.12.2026 | Wiki deposu, ilk sayfa arayüzden kaydedilmeden oluşmuyor; git ile push "Repository not found" hatası veriyor. | İlk sayfa arayüzden oluşturulacak, sonrasında sayfalar git ile yayınlanacak. |
+| 01.12.2026 | Windows'ta git, metin dosyalarının satır sonlarını CRLF'ye çevireceği uyarısını veriyor. | Satır sonu kuralı `.gitattributes` ile E02'de sabitlenecek. |
 
 ## İyileştirme fırsatları
 
