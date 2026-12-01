@@ -1,0 +1,96 @@
+# E08 · Model Karşılaştırma ve İstatistiksel Testler
+
+| Alan | Değer |
+|---|---|
+| Sorumlu | Emine |
+| Gözden geçiren | Cemre |
+| Milestone | M3 · Değerlendirme ve uygulama |
+| Planlanan tarih | 9–10 Aralık 2026 |
+| Branch | `feat/<issue-no>-model-comparison` |
+| Issue | [#8](https://github.com/eminekibar/sugarcane-disease-classifier/issues/8) |
+
+## Amaç
+
+Kendi CNN modelimizi 4 transfer learning modeliyle aynı test kümesi üzerinde karşılaştırmak; farkların istatistiksel olarak anlamlı olup olmadığını ve modellerin uygulama için maliyetini göstermek.
+
+## Yönergedeki karşılığı
+
+> "Geliştirilen modellerin performansları çeşitli değerlendirme metrikleri kullanılarak karşılaştırılacak"
+
+> "en az dört model seçerek tasarladığınız CNN modeli ile performanslarını karşılaştırınız."
+
+## Bağımlılıklar
+
+Başlamak için bitmesi gerekenler:
+- [E07 · Değerlendirme Modülü](E07-Degerlendirme-Modulu.md)
+- [C07 · Final CNN Eğitimi](C07-Final-CNN-Egitimi.md) (Cemre)
+- [C09 · Transfer Learning Eğitimleri](C09-Transfer-Learning-Egitimleri.md) (Cemre)
+
+Karşılaştırma betiği 7–8 Aralık'ta sentetik çalıştırma klasörleriyle yazılıp test edilir; gerçek tablo Cemre'nin sonuçları geldiğinde üretilir.
+
+Bu görevi bekleyenler:
+- [S02 · Final Model Seçimi](S02-Final-Model-Secimi.md)
+- [E11 · Release ve Model Kartı](E11-Release-ve-Model-Karti.md)
+- [E12 · Rapor: Veri, Değerlendirme, Uygulama Bölümleri](E12-Rapor-Veri-Degerlendirme-Uygulama-Bolumleri.md)
+
+## Kapsam
+
+1. `python -m sugarcane.evaluation.compare --runs <klasörler>`:
+   - Doğrulama tablosu (S02 için): val macro-F1, val loss.
+   - Test tablosu: Accuracy, Balanced Accuracy, MCC, macro Precision, Recall, F1, macro ROC AUC; her biri %95 güven aralığıyla.
+   - CNN için 3 seed'in ortalaması ± standart sapma ayrı satırda.
+   - Transfer modelleri için iki aşama (dondurulmuş, ince ayarlı) ayrı satırlarda.
+2. Maliyet tablosu: parametre sayısı, `.keras` dosya boyutu, eğitim süresi (`run.json`), CPU çıkarım süresi (batch 1, 10 ısınma sonrası 100 tekrarın medyanı, aynı makinede).
+3. McNemar testi: temsilci CNN modeli ile her transfer modelinin en iyi aşaması arasında. Uyumsuz çift sayısı 25'in altındaysa kesin binom testi, değilse süreklilik düzeltmeli ki-kare. Dört karşılaştırma için Holm düzeltmesi.
+4. Grafikler: metrik bazında güven aralıklı çubuk grafik; doğruluk ile çıkarım süresi dağılım grafiği.
+5. Çıktılar: `docs/wiki/img/E08-*.png`, Markdown ve CSV tablolar.
+6. Birim testleri: McNemar fonksiyonu bilinen bir 2×2 tabloda doğru p değeri veriyor; Holm düzeltmesi doğru; tablo üretimi eksik çalıştırma klasöründe anlaşılır hata veriyor.
+
+## Kabul kriterleri
+
+- Beş modelin tüm metrikleri tek tabloda, güven aralıklarıyla.
+- McNemar sonuçları ve düzeltilmiş p değerleri tabloda.
+- Maliyet tablosu ölçüm koşullarıyla birlikte yazılmış.
+
+## Planlanan kararlar ve gerekçeleri
+
+| Karar | Alternatif | Neden |
+|---|---|---|
+| McNemar testi | Doğruluklar arası oran testi, güven aralığı çakışması | Dietterich (1998), aynı test kümesinde iki sınıflandırıcıyı karşılaştırırken McNemar'ı önerir; oran testi ve aralık çakışması yöntemlerinin yanlış pozitif oranı yüksektir. |
+| Holm düzeltmesi | Düzeltme yok, Bonferroni | Dört karşılaştırma yapıldığı için düzeltme gerekir; Holm, Bonferroni'den daha az tutucudur ve aynı hata kontrolünü sağlar. |
+| Maliyet tablosu | Yalnızca doğruluk | Uygulamaya konacak model seçiminde hız ve boyut da belirleyicidir. |
+| CNN için 3 seed | Tek eğitim | Sonucun tek bir şanslı başlangıca bağlı olmadığını gösterir. |
+
+## Uygulama günlüğü
+
+Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
+
+### GG.AA.YYYY · Adım başlığı
+- Yapılan:
+- Neden:
+- Sonuç / çıktı:
+- PR:
+
+## Sonuçlar
+
+Görev kapanırken doldurulur.
+
+## Karşılaşılan sorunlar
+
+| Tarih | Sorun | Çözüm |
+|---|---|---|
+
+## İyileştirme fırsatları
+
+Kapsam dışında kalan iyileştirmeler için `type:improvement` etiketli issue açılır ve bağlantısı buraya yazılır.
+
+## Rapora aktarılacaklar
+
+- Karşılaştırma tablosu ve çubuk grafik.
+- McNemar sonuçları ve yorumu.
+- Maliyet tablosu.
+
+## Kaynaklar
+
+- [Dietterich (1998), Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms](https://web.engr.oregonstate.edu/~tgd/publications/dietterich-approximate-statistical-tests-nc1998.pdf)
+- [Raschka, Model Evaluation, Model Selection, and Algorithm Selection](https://arxiv.org/abs/1811.12808)
