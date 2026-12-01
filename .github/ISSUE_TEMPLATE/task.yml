@@ -1,0 +1,33 @@
+name: Görev
+description: Planlanan bir proje görevi
+labels: ["type:task"]
+body:
+  - type: input
+    id: wiki
+    attributes:
+      label: Wiki sayfası
+      description: Görevin wiki sayfasının bağlantısı
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Amaç
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kabul kriterleri
+      description: Her madde bir onay kutusu olarak yazılır
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Bağımlılıklar
+      description: Başlamak için bitmesi gereken görevler. Ayrıca issue'nun "Relationships" alanında "blocked by" olarak girilir.
+    validations:
+      required: false
