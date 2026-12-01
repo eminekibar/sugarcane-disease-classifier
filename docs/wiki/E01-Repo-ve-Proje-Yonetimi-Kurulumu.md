@@ -129,13 +129,26 @@ Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın ne
 - Sonuç / çıktı: Kontrol sırasında projede bir Board görünümü (`View 1`) vardı. Yerleşik iş akışlarından yalnızca "Auto-add sub-issues to project" açıktı; "Item closed" ve "Pull request merged" kapalıydı.
 - PR: Yok (proje ayarı)
 
+### 01.12.2026 · Board iş akışları ve görünümleri
+- Yapılan: Status seçenekleri değiştirildiği için yerleşik iş akışlarının hedef değerleri geçersiz kalmıştı; her biri yeni değerlerle yeniden ayarlanıp açıldı:
+  - Item added to project → Backlog
+  - Pull request linked to issue → In Review
+  - Pull request merged → Done
+  - Item closed → Done
+  - Item reopened → In Progress
+  - Auto-add to project (`is:issue,pr is:open`) açık.
+  - Auto-close issue kapalı bırakıldı.
+
+  Görünümler `Board` ve `Roadmap` olarak adlandırıldı. Roadmap, Start date ve Target date alanlarını kullanıyor. Board kartlarında Priority, Sorumlu ve Target date görünüyor.
+- Neden: Auto-close issue açık olsaydı, kart Done'a sürüklendiğinde issue PR'sız kapanırdı. Issue'lar yalnızca PR'daki `Closes #` ile kapanmalı.
+- Sonuç / çıktı: GitHub API ile kontrol edildi: 7 iş akışı açık, Auto-close issue kapalı, iki görünüm mevcut. "Benim işlerim" görünümü isteğe bağlı bırakıldı; Board görünümünde assignee filtresiyle aynı sonuç alınabiliyor.
+- PR: Yok (proje ayarı)
+
 ## Sonuçlar
 
-Tamamlananlar: repo ayarları, etiketler, milestone'lar, şablonlar, wiki ve yayını, 27 issue ve bağımlılıkları, Cemre'nin eklenmesi ve atamalar, project board, `main` ruleset'i.
+Tamamlananlar: repo ayarları, etiketler, milestone'lar, şablonlar, wiki ve yayını, 27 issue ve bağımlılıkları, Cemre'nin eklenmesi ve atamalar, project board, iş akışları ve görünümleri, `main` ruleset'i.
 
 Kalanlar:
-- Projede "Item closed" ve "Pull request merged" iş akışlarının açılması. Açılmazsa kapanan issue'lar `Done` sütununa kendiliğinden geçmez.
-- Roadmap görünümü (Start date / Target date alanlarıyla) ve "Benim işlerim" görünümü (assignee filtresi).
 - Zorunlu status check'ler, [E03](E03-CI-Pipeline.md) iş akışları ilk kez çalıştıktan sonra ruleset'e eklenecek.
 
 ## Karşılaşılan sorunlar
