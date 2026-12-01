@@ -111,21 +111,38 @@ Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın ne
 - Sonuç / çıktı: `main`'e doğrudan push denemesi `GH013: Repository rule violations` hatasıyla reddedildi. Ruleset private repoda hatasız oluşturuldu; hesap planı ek işlem gerektirmedi.
 - PR: Yok (repo ayarı). Bu günlük kaydı ruleset sonrası ilk PR'dır.
 
+### 01.12.2026 · Wiki yayını
+- Yapılan: Wiki'nin ilk sayfası arayüzden oluşturuldu. `docs/wiki/` içeriği wiki deposuna git ile gönderildi. Sayfa bağlantılarındaki `.md` uzantısı yayın sırasında kaldırıldı.
+- Neden: Repoda bağlantılar `.md` uzantısıyla çalışıyor, GitHub Wiki'de uzantısız. Kaynak tek olsun diye dönüşüm yalnızca yayın adımında yapılıyor. Bu elle yayın E03'teki iş akışı kurulana kadar geçerli.
+- Sonuç / çıktı: 31 sayfa wiki'de.
+- PR: Yok (wiki deposu)
+
+### 01.12.2026 · Cemre'nin eklenmesi
+- Yapılan: `ecemreer` kullanıcısı `Write` rolüyle davet edildi ve daveti kabul etti. C01–C11 ve S02 Cemre'ye, S04 ikimize atandı.
+- Neden: `Write` rolü PR açma, inceleme ve onaylama için yeterli. Ruleset ve repo ayarlarını değiştirme yetkisi vermiyor.
+- Sonuç / çıktı: 27 issue'nun tamamı atanmış durumda.
+- PR: Yok (repo ayarı)
+
+### 01.12.2026 · Board görünümü
+- Yapılan: Board görünümü arayüzden oluşturuldu.
+- Neden: GitHub API görünüm oluşturmayı desteklemiyor.
+- Sonuç / çıktı: Kontrol sırasında projede bir Board görünümü (`View 1`) vardı. Yerleşik iş akışlarından yalnızca "Auto-add sub-issues to project" açıktı; "Item closed" ve "Pull request merged" kapalıydı.
+- PR: Yok (proje ayarı)
+
 ## Sonuçlar
 
-Tamamlananlar: repo ayarları, etiketler, milestone'lar, şablonlar, wiki kaynakları, 27 issue ve bağımlılıkları, project board, `main` ruleset'i.
+Tamamlananlar: repo ayarları, etiketler, milestone'lar, şablonlar, wiki ve yayını, 27 issue ve bağımlılıkları, Cemre'nin eklenmesi ve atamalar, project board, `main` ruleset'i.
 
 Kalanlar:
-- GitHub Wiki'nin ilk sayfasının arayüzden oluşturulması ve sayfaların yayınlanması.
-- Cemre'nin `Write` rolüyle davet edilmesi ve görevlerinin atanması.
-- Board görünümleri (Board, Roadmap, "Benim işlerim") ve yerleşik iş akışları (otomatik ekleme, kapanınca `Done`). GitHub API görünüm ve iş akışı oluşturmayı desteklemediği için arayüzden yapılır.
+- Projede "Item closed" ve "Pull request merged" iş akışlarının açılması. Açılmazsa kapanan issue'lar `Done` sütununa kendiliğinden geçmez.
+- Roadmap görünümü (Start date / Target date alanlarıyla) ve "Benim işlerim" görünümü (assignee filtresi).
 - Zorunlu status check'ler, [E03](E03-CI-Pipeline.md) iş akışları ilk kez çalıştıktan sonra ruleset'e eklenecek.
 
 ## Karşılaşılan sorunlar
 
 | Tarih | Sorun | Çözüm |
 |---|---|---|
-| 01.12.2026 | Wiki deposu, ilk sayfa arayüzden kaydedilmeden oluşmuyor; git ile push "Repository not found" hatası veriyor. | İlk sayfa arayüzden oluşturulacak, sonrasında sayfalar git ile yayınlanacak. |
+| 01.12.2026 | Wiki deposu, ilk sayfa arayüzden kaydedilmeden oluşmuyor; git ile push "Repository not found" hatası veriyor. | İlk sayfa arayüzden oluşturuldu, sayfalar git ile yayınlandı. |
 | 01.12.2026 | Windows'ta git, metin dosyalarının satır sonlarını CRLF'ye çevireceği uyarısını veriyor. | Satır sonu kuralı `.gitattributes` ile E02'de sabitlenecek. |
 
 ## İyileştirme fırsatları
