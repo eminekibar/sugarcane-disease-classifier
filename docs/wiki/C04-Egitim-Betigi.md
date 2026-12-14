@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine |
+| Gözden geçiren | Cemre |
 | Milestone | M2 · Modelleme |
 | Planlanan tarih | 3–5 Aralık 2026 |
 | Branch | `feat/<issue-no>-training-script` |

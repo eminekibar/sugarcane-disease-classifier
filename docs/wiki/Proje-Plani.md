@@ -72,14 +72,18 @@ Tarihler 2026 Aralık. "Bekler" sütununda diğer üyenin görevleri **kalın** 
 | C01 | Keşifsel veri analizi yap, giriş boyutu öner | Cemre | M1 | `area:data` | 1–3 | — |
 | C02 | Eğitim ortamını ölçerek seç (Colab / Kaggle) | Cemre | M1 | `area:infra`, `type:decision` | 2–3 | — |
 | C03 | CNN mimarisini tasarla ve test et | Cemre | M2 | `area:model` | 2–4 | **E02** |
-| C04 | Eğitim betiğini yaz | Cemre | M2 | `area:model` | 3–5 | **E02**, **S01**, C03 |
+| C04 | Eğitim betiğini yaz | Emine | M2 | `area:model` | 3–5 | **E02**, **S01**, C03 |
 | C05 | Baseline CNN'i eğit, yeniden boyutlandırma yöntemini seç | Cemre | M2 | `area:model`, `type:decision` | 5 | C01, C02, C04, **E05**, **E06** |
 | C06 | CNN hiperparametrelerini Optuna ile optimize et | Cemre | M2 | `area:hpo` | 5–8 | C05 |
 | C07 | Final CNN'i 3 seed ile eğit ve değerlendir | Cemre | M2 | `area:model` | 8–9 | C06, **E07** |
-| C08 | Transfer learning model kurucularını yaz | Cemre | M2 | `area:tl` | 4–6 | **E02** |
-| C09 | Dört transfer modelini eğit ve değerlendir | Cemre | M2 | `area:tl` | 6–9 | C02, C04, C08, **E05**, **E06**, **E07** |
-| C10 | Grad-CAM fonksiyonunu yaz, hata analizini yap | Cemre | M3 | `area:explain` | 7–11 | C07, C09 |
+| C08 | Transfer learning model kurucularını yaz | Emine | M2 | `area:tl` | 4–6 | **E02** |
+| C09 | Dört transfer modelini eğit ve değerlendir | Emine | M2 | `area:tl` | 6–9 | C02, C04, C08, **E05**, **E06**, **E07** |
+| C10 | Grad-CAM fonksiyonunu yaz, hata analizini yap | Emine | M3 | `area:explain` | 7–11 | C07, C09 |
 | C11 | Raporun model bölümlerini yaz, raporu birleştir | Cemre | M4 | `area:report`, `blocked:external` | 9–13 | C07, C09, C10, **E12**, rapor taslağı |
+
+### 14.12.2026 görev değişikliği
+
+C04, C08, C09 ve C10 Cemre'den Emine'ye geçti. Neden: Teslim günü itibarıyla model kartlarının hiçbiri başlamamıştı. Eğitim betiği (C04) transfer eğitimlerinin ve CNN eğitimlerinin ortak ön koşulu olduğundan, bekleme süresini kaldırmak için veri hattını yazan üyeye verildi. Grad-CAM (C10) uygulamanın (E10) ön koşulu olduğu için aynı üyeye geçti. Cemre'de CNN hattı (C03, C05, C06, C07) ve raporun model bölümleri (C11) kaldı. Kartlardaki Sorumlu ve Gözden geçiren alanları güncellendi.
 
 ## Birbirini bekleyen işler
 

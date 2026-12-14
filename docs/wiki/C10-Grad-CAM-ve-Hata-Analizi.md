@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine |
+| Gözden geçiren | Cemre |
 | Milestone | M3 · Değerlendirme ve uygulama |
 | Planlanan tarih | `gradcam` fonksiyonu 7–9 Aralık, analiz 9–11 Aralık 2026 |
 | Branch | `feat/<issue-no>-gradcam-error-analysis` |
