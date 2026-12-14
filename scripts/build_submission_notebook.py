@@ -273,7 +273,6 @@ AFTER = {
     "### 7.2.": TRANSFER,
     "### 7.3.": COMPARE,
     "### 7.4.": GRADCAM,
-    "### 7.5.": PREDICT,
 }
 
 
