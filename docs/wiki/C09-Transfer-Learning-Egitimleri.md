@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine |
+| Gözden geçiren | Cemre |
 | Milestone | M2 · Modelleme |
 | Planlanan tarih | 6–9 Aralık 2026 |
 | Branch | `docs/<issue-no>-transfer-learning-results` |
