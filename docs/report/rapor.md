@@ -8,7 +8,7 @@ Kaynak kod: https://github.com/eminekibar/sugarcane-disease-classifier
 
 ## 1. Giriş
 
-Bu çalışmada şeker kamışı yaprak görüntüleri beş sınıfa ayrılmıştır: Healthy (sağlıklı), Mosaic, RedRot, Rust ve Yellow. Sıfırdan tasarlanan bir evrişimli sinir ağının (CNN) hiperparametreleri Optuna ile aranmış, en iyi yapılandırma üç farklı seed ile eğitilmiş ve Keras Applications kütüphanesinden seçilen dört önceden eğitilmiş model ile karşılaştırılmıştır. Tüm deneylerde aynı veri bölmesi, aynı giriş boyutu ve aynı değerlendirme kodu kullanılmıştır.
+Bu çalışmada şeker kamışı yaprak görüntüleri beş sınıfa ayrılmıştır: Healthy (sağlıklı), Mosaic, RedRot, Rust ve Yellow. Sıfırdan tasarlanan bir evrişimli sinir ağının (CNN) hiperparametreleri Optuna ile aranmış, en iyi yapılandırmayla final model eğitilmiş ve Keras Applications kütüphanesinden seçilen dört önceden eğitilmiş model ile karşılaştırılmıştır. Tüm deneylerde aynı veri bölmesi, aynı giriş boyutu ve aynı değerlendirme kodu kullanılmıştır.
 
 ## 2. Veri Seti
 
@@ -220,11 +220,48 @@ Tüm modeller aynı test kümesinde (462 görüntü) aynı kodla değerlendirilm
 
 ### 7.1. CNN
 
-[SONUÇ BEKLENİYOR: Train / Validation / Test Accuracy tablosu, test metrikleri ve %95 güven aralıkları, 3 seed ortalama ± standart sapma, öğrenme eğrileri, confusion matrix, classification report, ROC eğrileri]
+Optuna'nın en iyi yapılandırması (Bölüm 5.4) seed 42 ile en fazla 40 epoch, Early Stopping sabrı 8 ile eğitilmiştir. Eğitim 38. epoch'ta durmuş, en düşük doğrulama kaybı 30. epoch'ta elde edilmiş ve bu epoch'un ağırlıkları geri yüklenmiştir (süre 23 dakika, Colab T4). Planlanan üç seed'li tekrar zaman kısıtı nedeniyle yapılamamıştır; bu nedenle aşağıdaki sonuçlar tek bir eğitime aittir.
+
+**Tablo 8.** Final CNN: Train, Validation ve Test Accuracy
+
+| Ölçüt | Değer |
+|---|---|
+| Train Accuracy | 0,953 |
+| Validation Accuracy | 0,913 |
+| Test Accuracy | 0,920 |
+
+**Tablo 9.** Final CNN test metrikleri (462 görüntü, bootstrap %95 güven aralığı)
+
+| Metrik | Değer | %95 GA |
+|---|---|---|
+| Accuracy | 0,920 | 0,894 – 0,944 |
+| Balanced Accuracy | 0,919 | 0,892 – 0,944 |
+| MCC | 0,900 | 0,868 – 0,930 |
+| Precision (macro) | 0,919 | |
+| Recall (macro) | 0,919 | |
+| F1-Score (macro) | 0,918 | 0,891 – 0,943 |
+| ROC AUC (macro, one-vs-rest) | 0,993 | 0,989 – 0,997 |
+
+**Tablo 10.** Final CNN classification report (test)
+
+| Sınıf | Precision | Recall | F1-Score | Destek |
+|---|---|---|---|---|
+| Healthy | 0,926 | 0,916 | 0,921 | 95 |
+| Mosaic | 0,805 | 0,921 | 0,859 | 76 |
+| RedRot | 0,935 | 0,962 | 0,948 | 104 |
+| Rust | 0,941 | 0,899 | 0,920 | 89 |
+| Yellow | 0,989 | 0,898 | 0,941 | 98 |
+| Macro ortalama | 0,919 | 0,919 | 0,918 | 462 |
+
+Sınıf bazında ROC AUC değerleri 0,987 (Mosaic) ile 0,998 (RedRot) arasındadır. Öğrenme eğrileri, confusion matrix ve ROC eğrileri teslim defterinde ilgili hücrelerin çıktısındadır.
+
+Öğrenme eğrilerinin yorumu: İlk 12 epoch'ta doğrulama kaybı dalgalı seyretmiştir (0,39 ile 1,56 arası). Bunun nedeni, BatchNormalization istatistiklerinin ve öğrenme oranının (5,2e-4) eğitimin başında görece yüksek olmasıdır. ReduceLROnPlateau öğrenme oranını adım adım 4e-6'ya indirdikçe doğrulama kaybı 0,23 civarında kararlı hâle gelmiştir. En iyi epoch'ta eğitim kaybı 0,160, doğrulama kaybı 0,226'dır; eğitim ve doğrulama doğruluğu arasındaki fark (0,946 – 0,913) yaklaşık 3 puandır. Bu fark sınırlı bir aşırı öğrenmeye işaret eder; Early Stopping ve veri artırma bunu kontrol altında tutmuştur. Test doğruluğunun (0,920) doğrulama doğruluğuna (0,913) yakın olması, modelin doğrulama kümesine aşırı uyum sağlamadığını göstermektedir.
+
+En zayıf sınıf Mosaic'tir (F1 0,859): recall yüksek (0,921) ancak precision düşüktür (0,805), yani model diğer sınıflardaki bazı görüntüleri Mosaic olarak etiketlemektedir.
 
 ### 7.2. Transfer learning modelleri
 
-**Tablo 8.** Transfer learning modellerinin sonuçları (test: 462 görüntü; köşeli parantez içinde bootstrap %95 güven aralığı)
+**Tablo 11.** Transfer learning modellerinin sonuçları (test: 462 görüntü; köşeli parantez içinde bootstrap %95 güven aralığı)
 
 | Model | Aşama | En iyi / çalışan epoch | Train Acc. | Val Acc. | Test Acc. | Test Balanced Acc. | Test macro-F1 | Test MCC | Test ROC AUC | Süre (dk) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -243,7 +280,30 @@ Gözlemler:
 
 ### 7.3. Karşılaştırma
 
-[SONUÇ BEKLENİYOR: karşılaştırma tablosu, McNemar sonuçları, çıkarım süreleri]
+Karşılaştırmada her transfer modelinin doğrulama macro-F1'i en yüksek aşaması kullanılmıştır (EfficientNetV2B0 için ince ayar, diğerleri için dondurulmuş gövde).
+
+**Tablo 12.** Modellerin test kümesi karşılaştırması
+
+| Model | Val Acc. | Test Acc. | Balanced Acc. | MCC | Precision | Recall | F1 | ROC AUC | Parametre | Dosya (MB) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Özel CNN** | 0,913 | **0,920** | **0,919** | **0,900** | **0,919** | **0,919** | **0,918** | **0,993** | 1.242.981 | 9,6 |
+| EfficientNetV2B0 (finetune) | 0,918 | 0,900 | 0,895 | 0,876 | 0,903 | 0,895 | 0,897 | 0,990 | 5.925.717 | 68,4 |
+| MobileNetV3Large (frozen) | 0,840 | 0,861 | 0,855 | 0,827 | 0,860 | 0,855 | 0,857 | 0,975 | 3.001.157 | 12,1 |
+| DenseNet121 (frozen) | 0,840 | 0,855 | 0,851 | 0,819 | 0,858 | 0,851 | 0,852 | 0,980 | 7.042.629 | 28,4 |
+| ResNet50V2 (frozen) | 0,814 | 0,820 | 0,822 | 0,775 | 0,819 | 0,822 | 0,820 | 0,963 | 23.575.045 | 90,7 |
+
+**Tablo 13.** CNN ile transfer modelleri arasında McNemar testi (test kümesi, Holm düzeltmeli)
+
+| Karşılaştırma | Yalnız CNN doğru | Yalnız diğer model doğru | p | p (Holm) |
+|---|---|---|---|---|
+| CNN – EfficientNetV2B0 (finetune) | 34 | 25 | 0,298 | 0,298 |
+| CNN – MobileNetV3Large (frozen) | 49 | 22 | 0,002 | 0,004 |
+| CNN – DenseNet121 (frozen) | 55 | 25 | 0,001 | 0,004 |
+| CNN – ResNet50V2 (frozen) | 72 | 26 | < 0,001 | < 0,001 |
+
+Özel CNN, test kümesindeki tüm metriklerde en yüksek değeri almıştır. Dondurulmuş gövdeli üç transfer modeline göre fark istatistiksel olarak anlamlıdır (Holm düzeltmeli p < 0,01). EfficientNetV2B0 ince ayar modeline göre ise CNN'in 2 puanlık doğruluk üstünlüğü anlamlı değildir (p = 0,298): iki modelin yalnızca birinin doğru bildiği 59 görüntünün 34'ünü CNN, 25'ini EfficientNetV2B0 doğru sınıflandırmıştır ve bu dağılım tesadüfle açıklanabilir. Ayrıca doğrulama kümesinde EfficientNetV2B0 (0,918) CNN'den (0,913) biraz yüksektir. Bu nedenle iki model arasında kesin bir üstünlük iddia edilmemektedir; CNN aynı başarıyı yaklaşık beş kat daha az parametre ve yedi kat daha küçük model dosyasıyla sağlamaktadır.
+
+Planlanan CPU çıkarım süresi ölçümü teslim öncesinde tamamlanamamıştır.
 
 ### 7.4. Grad-CAM ve hata analizi
 
@@ -253,11 +313,24 @@ EfficientNetV2B0 (finetune) için doğru sınıflandırılan Rust, Yellow ve Red
 
 ## 8. Tartışma ve Sınırlılıklar
 
-[SONUÇLARDAN SONRA YAZILACAK]
+**Sıfırdan eğitilen CNN'in transfer modelleriyle yarışabilmesi.** Veri setinde yaklaşık 1600 eğitim görüntüsü olmasına rağmen 1,2 milyon parametreli CNN, dondurulmuş gövdeli transfer modellerini anlamlı biçimde geçmiştir. Olası nedenler: (1) Hastalık belirtileri renk ve doku gibi düşük seviyeli özelliklerdir; bunlar için ImageNet'in nesne düzeyindeki özellikleri gerekli değildir. (2) Dondurulmuş gövdelerde yalnızca 5–10 bin parametre eğitilmiş, özellikler yeni alana uyarlanmamıştır. Gövde açıldığında (EfficientNetV2B0 ince ayar) transfer modeli CNN ile aynı düzeye çıkmıştır. (3) CNN için hiperparametre araması yapılmış, transfer modelleri yönerge gereği optimize edilmemiştir; karşılaştırma bu açıdan CNN lehinedir.
+
+**Veri sızıntısının önlenmesi.** Yakın kopyaların gruplanması ve grup bazlı bölme sayesinde test sonuçları, eğitimde görülen fotoğrafların kopyalarıyla şişirilmemiştir. Test ile eğitim arasındaki en küçük algısal uzaklığın kopya eşiğinin üzerinde olması bunu doğrulamaktadır.
+
+**Hata türleri.** İki modelde de en çok karışan sınıflar Mosaic ile Healthy ve Rust ile RedRot'tur. Mozaik belirtisi erken evrede sağlıklı yaprağa benzeyen açık yeşil çizgilerden, pas ve kırmızı çürüklük ise benzer kırmızı-kahverengi lekelerden oluşur. Grad-CAM haritaları, doğru tahminlerde modelin lezyon bölgelerine baktığını; bazı sağlıklı yaprak örneklerinde ise arka planı da kullandığını göstermektedir.
+
+**Sınırlılıklar.**
+
+- Hiperparametre araması 45 dakikayla sınırlı kalmış, yalnızca 5 deneme yapılabilmiştir. Daha uzun bir arama daha iyi bir yapılandırma bulabilir; parametre önemi bu kadar az denemeyle güvenilir değildir.
+- Final CNN tek seed ile eğitilmiştir. Ağırlık başlatmaya bağlı değişkenlik ölçülmemiştir; CNN ile EfficientNetV2B0 arasındaki küçük fark farklı bir seed ile tersine dönebilir.
+- İnce ayar yalnızca EfficientNetV2B0'a uygulanmıştır. Diğer üç modelin ince ayarlı sonuçları bilinmemektedir.
+- DenseNet121 ve EfficientNetV2B0 ince ayar aşaması en iyi sonuca son epoch'ta ulaşmıştır; epoch sınırı bu modelleri sınırlamış olabilir.
+- Yeniden boyutlandırma yöntemi (stretch) deneyle seçilmemiştir.
+- Görüntüler tek bir veri setinden gelmektedir; farklı çekim koşullarında (ışık, kamera, arka plan) başarının korunup korunmadığı test edilmemiştir.
 
 ## 9. Sonuç
 
-[SONUÇLARDAN SONRA YAZILACAK]
+Şeker kamışı yaprak görüntülerinin beş sınıfa ayrılması için sıfırdan tasarlanan bir CNN ve dört transfer learning modeli aynı veri bölmesi ve aynı değerlendirme koduyla karşılaştırılmıştır. Optuna ile seçilen hiperparametrelerle eğitilen CNN, test kümesinde 0,920 doğruluk, 0,918 macro-F1, 0,900 MCC ve 0,993 ROC AUC elde etmiştir. CNN, dondurulmuş gövdeli MobileNetV3Large, DenseNet121 ve ResNet50V2'den istatistiksel olarak anlamlı biçimde daha başarılıdır; gövdesi ince ayarlanmış EfficientNetV2B0 ile (test doğruluğu 0,900) arasındaki fark anlamlı değildir. Transfer modellerinde ince ayarın etkisi belirgindir (EfficientNetV2B0'da doğruluk 0,794'ten 0,900'e). Daha uzun hiperparametre araması, çok seed'li tekrar ve tüm transfer modellerine ince ayar uygulanması sonraki çalışma olarak önerilmektedir.
 
 ## Ek A. Yazılım Süreci
 

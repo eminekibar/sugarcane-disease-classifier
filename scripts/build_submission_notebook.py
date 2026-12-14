@@ -185,13 +185,18 @@ for title, d in transfer_runs.items():
         best_transfer[name] = (d, f1)
 compare_runs = ({"CNN": CNN_RUN} if CNN_RUN else {}) | {
     f"{n} ({d.name})": d for n, (d, _) in best_transfer.items()}
-table = comparison_table(compare_runs, measure_latency=True)
+table = comparison_table(compare_runs, measure_latency=False)
 display(table)
 fig_path = RUNS / "comparison.png"
 plot_comparison(table, fig_path)
 show(fig_path)
 if CNN_RUN:
-    display(mcnemar_table("CNN", compare_runs))
+    mc = mcnemar_table("CNN", compare_runs)
+    other = mc.filter(like="Yalnız").drop(columns="Yalnız CNN doğru").bfill(axis=1).iloc[:, 0]
+    display(pd.DataFrame({
+        "Karşılaştırma": mc["Karşılaştırma"], "Yalnız CNN doğru": mc["Yalnız CNN doğru"],
+        "Yalnız diğer model doğru": other.astype(int), "Yöntem": mc["Yöntem"],
+        "p": mc["p"], "p (Holm)": mc["p (Holm)"]}))
 """
 
 GRADCAM = r"""
