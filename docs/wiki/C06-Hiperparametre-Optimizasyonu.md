@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine (14.12.2026 tarihinde Cemre'den devralındı) |
+| Gözden geçiren | Cemre |
 | Milestone | M2 · Modelleme |
 | Planlanan tarih | 5–8 Aralık 2026 |
 | Branch | `feat/<issue-no>-optuna-hpo` |
@@ -85,11 +85,11 @@ Bu görev projenin en uzun GPU işidir ve kritik yoldadır.
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Arama betiği ve Colab defteri
+- Yapılan: `src/sugarcane/training/hpo.py` yazıldı. Arama uzayı Kapsam tablosundaki 8 hiperparametredir. `TPESampler(seed=42, multivariate=True)`, `MedianPruner(n_startup_trials=5, n_warmup_steps=5)`, SQLite study (`load_if_exists=True`). Her deneme `train(..., evaluate_test=False)` çağırır; hedef doğrulama macro-F1'idir. `notebooks/colab_cnn.ipynb` aramayı ve ardından C07 final eğitimini çalıştırır.
+- Neden (planlanandan sapmalar): Görev teslim günü devralındı. Yerel CPU'da varsayılan CNN'in bir epoch'u 215 saniye sürdü; arama yalnızca Colab T4 üzerinde, transfer eğitimlerinden sonra yapılabilir. Bu nedenle planlanan 10 GPU saati ve en az 30 deneme yerine **45 dakikalık süre sınırı** (`--minutes 45`), deneme başına **en fazla 15 epoch** ve Early Stopping sabrı 5 kullanıldı. Deneme sayısı bu süreye sığan kadardır ve sonuçta yazılır. Deneme ağırlıkları (`model.keras`) yeniden kullanılmadığı için silinir.
+- Sonuç / çıktı: `tests/test_hpo.py`: arama uzayında 8 hiperparametre olduğu; sentetik veriyle 2 denemelik study'nin tamamlandığı, `best_cnn.yaml`, `trials.csv`, `summary.json` oluştuğu; arama sırasında test kümesini yükleyen fonksiyonun hiç çağrılmadığı (monkeypatch ile); aynı hedefle yeniden çalıştırınca deneme eklenmediği.
+- PR: bu PR
 
 ## Sonuçlar
 
