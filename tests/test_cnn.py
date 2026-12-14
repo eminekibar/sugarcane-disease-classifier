@@ -85,3 +85,8 @@ def test_gradcam_works_on_cnn(model):
     image = np.random.default_rng(1).uniform(0, 255, (64, 64, 3)).astype("float32")
     heatmap, cls, probs = gradcam(model, image)
     assert heatmap.ndim == 2 and 0 <= cls < 5 and probs.shape == (5,)
+
+
+def test_batchnorm_momentum(model):
+    bns = [layer for layer in model.layers if isinstance(layer, layers.BatchNormalization)]
+    assert bns and all(bn.momentum == pytest.approx(0.9) for bn in bns)

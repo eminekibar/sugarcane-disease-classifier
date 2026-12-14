@@ -98,6 +98,7 @@ Aynı son öznitelik haritası Flatten ile kullanılsaydı ilk Dense katmanı 14
 
 | Tarih | Sorun | Çözüm |
 |---|---|---|
+| 14.12.2026 | Baseline eğitiminde 6 epoch boyunca eğitim doğruluğu 0,49'dan 0,75'e çıkarken doğrulama doğruluğu 0,16–0,19'da (şans düzeyi) kaldı; tahminler tek sınıfa toplandı. Girdi aralıkları eğitim ve doğrulamada aynıydı. Aynı ağırlıklar doğrulamada BatchNorm eğitim modunda 0,632, çıkarım modunda 0,346 doğruluk verdi: sorun BatchNorm hareketli ortalamalarının gecikmesiydi. | BatchNormalization `momentum` değeri 0,99'dan 0,9'a indirildi. 96 piksel, 4 epoch kontrol deneyinde doğrulama doğruluğu 0,99 ile 0,16–0,21, 0,9 ile 0,43–0,60 oldu. Test eklendi. |
 
 ## İyileştirme fırsatları
 
