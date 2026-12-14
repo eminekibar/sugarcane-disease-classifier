@@ -90,6 +90,12 @@ def cmd_prepare(a) -> None:
 
     df = pd.read_csv(SPLITS / "split_v1.csv")
     print(f"cached {prepare_images(df, Path(a.raw), Path(a.out))} images into {a.out}")
+    if a.preview:
+        from sugarcane.data.preview import measure_throughput, plot_augmentations
+
+        sample = df[df["split"] == "train"].iloc[0]["path"]
+        plot_augmentations(Path(a.out) / sample, FIGURES / "E06-augmentation.jpg")
+        print(json.dumps(measure_throughput(df, Path(a.out)), indent=2))
 
 
 def cmd_evaluate(a) -> None:
@@ -131,6 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("prepare", help="E06")
     p.add_argument("--raw", default="data/raw")
     p.add_argument("--out", default="data/processed")
+    p.add_argument("--preview", action="store_true", help="augmentation figure and throughput")
     p.set_defaults(func=cmd_prepare)
 
     p = sub.add_parser("evaluate", help="E07")

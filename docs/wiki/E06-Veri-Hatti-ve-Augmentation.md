@@ -84,11 +84,37 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
+### 14.12.2026 · Ön işleme önbelleği
+- Yapılan: `sugarcane.data.prepare` yazıldı. 2311 görüntü EXIF yönüne göre düzeltildi, RGB'ye çevrildi, en-boy oranı korunarak uzun kenarı 512 piksele indirildi ve `data/processed/` altına aynı göreli yolla JPEG (kalite 95) olarak kaydedildi. Komut: `python -m sugarcane.cli prepare`.
+- Neden: Ham görüntüler 1040 piksele kadar çıkıyor; her epoch'ta büyük JPEG çözmek eğitimi yavaşlatır. 512 piksel, 224 ve 299 gibi giriş boyutlarına net bir kaynaktan küçültmeye yetiyor. Adım rastgelelik içermediği için tüm alt kümelere aynı uygulanır. Dosyalar aynı göreli yolu koruduğu için `split_v1.csv` içindeki `path` sütunu hem ham klasörde hem önbellekte çalışır.
+- Sonuç / çıktı: 119 MB önbellek (repoda değil, `.gitignore` kapsamında).
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · `build_dataset` ve augmentation
+- Yapılan: `sugarcane.data.pipeline.build_dataset(manifest, split, img_size, batch_size, resize_method, augment, seed, image_dir)` yazıldı ([S01](S01-Arayuz-Sozlesmesi.md) imzası; önbellek klasörü için `image_dir` parametresi eklendi). Çıktı `float32`, `[0, 255]`. Üç yeniden boyutlandırma yöntemi: `stretch`, `pad`, `center_crop`. Augmentation: yatay/dikey çevirme, döndürme ±%15 tur, yakınlaştırma ±%15, kaydırma ±%10, parlaklık ve kontrast ±%20; boş kalan kenarlar yansıtma (`reflect`) ile dolduruluyor. Tek görüntü için aynı işlemi yapan `prepare_single_image` uygulama (E10) için eklendi.
 - Neden:
+  - Augmentation yalnızca eğitim alt kümesinde, bellekte ve batch üzerinde uygulanır; artırılmış kopya diske yazılmadığı için başka bir alt kümeye geçemez. `augment=True` doğrulama veya test için çağrılırsa `ValueError` verir.
+  - Renk tonu ve doygunluk değiştirilmez: sınıflar arasındaki fark büyük ölçüde renkte (sararma, pas lekeleri, kırmızı lezyonlar). Renk tonu değişimi etiketi değiştirebilir.
+  - Yaprak görüntülerinde "üst" ve "alt" yön anlam taşımadığı için dikey çevirme de kullanılır.
+  - Kenar doldurmada `reflect` seçildi; sabit siyah dolgu modele gerçek görüntülerde bulunmayan bir desen öğretir.
+  - Tahmin için oluşturulan veri setleri karıştırılmaz; tahmin, etiket ve dosya yolu sırası `split_v1.csv` ile aynı kalır.
 - Sonuç / çıktı:
-- PR:
+
+![Augmentation örnekleri](img/E06-augmentation.jpg)
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Hız ölçümü
+- Yapılan: `python -m sugarcane.cli prepare --preview` ile eğitim veri hattının (augmentation dahil, batch 32, 224 px) hızı ölçüldü.
+- Neden: Veri hattının GPU'yu bekletip bekletmeyeceğini görmek.
+- Sonuç / çıktı: Yerel CPU'da (i7-1255U) ilk epoch 269 görüntü/sn, önbellekten okunan ikinci epoch 363 görüntü/sn. 1618 eğitim görüntüsü bir epoch'ta 5 saniyenin altında hazırlanıyor. GPU ortamındaki ölçüm C02 / C04 sırasında eklenecek.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Testler
+- Yapılan: 13 birim testi: şekil, tip ve değer aralığı; doğrulama çıktısının iki okumada aynı olması; `augment=True` doğrulama ve testte hata; etiket sırasının listeyle aynı olması; örnek sayıları; artırılmış batch'lerin epoch'lar arasında farklı olması; aynı seed ile aynı karıştırma; üç yeniden boyutlandırma yönteminin doğru boyut üretmesi; bilinmeyen yöntemde hata; tek görüntü fonksiyonunun doğrulama hattıyla aynı sonucu vermesi.
+- Neden: Cemre'nin eğitim betiği bu fonksiyonu değiştirmeden kullanacak; arayüzün kırılması CI'da yakalanmalı.
+- Sonuç / çıktı: 13 test geçti.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
@@ -98,6 +124,7 @@ Görev kapanırken doldurulur.
 
 | Tarih | Sorun | Çözüm |
 |---|---|---|
+| 14.12.2026 | Tek görüntü fonksiyonu ile veri hattı arasında piksel başına en fazla 2,9 seviye fark çıktı. | Fark PIL ve TensorFlow'un farklı JPEG çözücü kullanmasından kaynaklanıyor; test toleransı 3 seviye olarak belirlendi. Uygulama görüntüyü PIL ile açtığı için bu fark tahmini etkilemeyecek ölçüde küçük. |
 
 ## İyileştirme fırsatları
 
