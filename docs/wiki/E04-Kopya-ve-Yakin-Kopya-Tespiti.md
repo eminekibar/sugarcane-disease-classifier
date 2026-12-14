@@ -77,15 +77,44 @@ Farklı sınıflar arasında birebir kopya yok. Tekil görüntü sayısı 2311. 
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
+### 14.12.2026 · Birebir kopyaların ayıklanması
+- Yapılan: `sugarcane.data.dedup` modülü yazıldı. Her görüntünün MD5 özeti hesaplandı; aynı özete sahip dosyalardan dosya yoluna göre sıralamada ilki tutuldu, diğerleri `data/splits/removed_duplicates.csv` dosyasına yazıldı. EXIF yön etiketi kontrol edildi.
+- Neden: Aynı görüntünün test kümesinde iki kez bulunması metriği şişirir, eğitimde iki kez bulunması o örneğe fazladan ağırlık verir.
+- Sonuç / çıktı: 2521 görüntüden 210 birebir kopya çıkarıldı, 2311 tekil görüntü kaldı (Mosaic 86, Rust 67, Healthy 46, Yellow 11, RedRot 0). Sayılar 1 Aralık ön incelemesiyle birebir aynı. Hiçbir görüntüde döndürme gerektiren EXIF etiketi yok. Farklı sınıflar arasında birebir kopya yok.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Yakın kopya eşiğinin seçimi
+- Yapılan: Kalan 2311 görüntü için 64 bit pHash ve dHash hesaplandı, tüm çiftlerin (yaklaşık 2,67 milyon) Hamming uzaklığı NumPy bit işlemleriyle çıkarıldı. Her görüntünün en yakın komşusuna uzaklığının histogramı ve 0–14 uzaklıkları için örnek çift görseli üretildi (`python -m sugarcane.cli dedup`).
+- Neden: Hazır eşik yerine eşik bu veri setinde görsel kanıtla seçildi; şeker kamışı yaprakları birbirine çok benzediği için sabit bir eşiğin farklı fotoğrafları birleştirme riski var.
 - Sonuç / çıktı:
-- PR:
+  - pHash uzaklığı 0–8 olan 32 çiftin tamamı aynı fotoğrafın yeniden kaydedilmiş, kırpılmış veya boyutlandırılmış hâli; hepsi aynı sınıfta. Bu çiftlerin dHash uzaklığı en fazla 14.
+  - pHash uzaklığı 10 olan çiftler farklı fotoğraflar; yalnızca %20'si aynı sınıfta. 12 uzaklığında oran %32.
+  - Seçilen eşik: pHash ≤ 8 ve dHash ≤ 14 (ikisi birlikte). İlk denenen 4/8 eşiği, aynı kaynaktan geldiği görsel olarak açık olan 6 ve 8 uzaklığındaki çiftleri kaçırıyordu.
+
+![En yakın komşu uzaklığı](img/E04-nn-distance.png)
+
+![Uzaklığa göre örnek çiftler](img/E04-pairs-by-distance.jpg)
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Gruplama
+- Yapılan: Eşiği geçen çiftler union-find ile birleştirildi, her bileşene `group_id` verildi. Çıktı `data/splits/groups_v1.csv` (`path`, `label`, `md5`, `exif_rotated`, `phash`, `dhash`, `group_id`), özet `data/splits/dedup_summary.json`.
+- Neden: Bölme (E05) grup bazında yapılır; aynı gruptaki görüntüler aynı alt kümeye düşer.
+- Sonuç / çıktı: 2285 grup; 23 grupta birden fazla görüntü (toplam 49 görüntü); en büyük grup 5 görüntü. Zincirleme ile anormal büyük grup oluşmadı. Sınıflar arası grup yok, etiket hatası şüphesi yok.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur: seçilen eşikler, grup sayısı, en büyük grup boyutu, sınıflar arası yakın kopya sayısı.
+| Ölçüt | Değer |
+|---|---|
+| Toplam görüntü | 2521 |
+| Çıkarılan birebir kopya | 210 |
+| Kalan görüntü | 2311 |
+| Eşik | pHash ≤ 8 ve dHash ≤ 14 |
+| Grup sayısı | 2285 |
+| Birden fazla görüntülü grup | 23 (49 görüntü) |
+| En büyük grup | 5 |
+| Sınıflar arası grup | 0 |
 
 ## Karşılaşılan sorunlar
 
