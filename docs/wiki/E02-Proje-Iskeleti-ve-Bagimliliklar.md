@@ -86,15 +86,31 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Paket iskeleti, bağımlılıklar ve yerel ortam
+- Yapılan: `pyproject.toml` (PEP 621, `src` düzeni, paket adı `sugarcane`) yazıldı. Bağımlılıklar üç gruba ayrıldı: ana grup (numpy, pandas, pillow, imagehash, scikit-learn, scipy, matplotlib, optuna, pyyaml), `tf` (`tensorflow-cpu>=2.16`), `app` (gradio), `dev` (pytest, pytest-cov, ruff, pre-commit). `uv lock` ile `uv.lock` üretildi; Colab/Kaggle için `uv export --no-dev` ile `requirements.txt` çıkarıldı.
+- Neden: TensorFlow ayrı grupta tutuldu. Colab ve Kaggle GPU destekli TensorFlow'u hazır kurulu getirir; `requirements.txt` TensorFlow içermediği için hazır sürümün üzerine CPU sürümü kurulmaz. CI ve yerel geliştirme `tensorflow-cpu` kullanır (GPU gerekmez, kurulum daha küçük).
+- Sonuç / çıktı: Yerelde (Windows, Python 3.12) TensorFlow 2.22, scikit-learn 1.10, Optuna 5.1 kuruldu. `pytest tests/test_package.py` geçti.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Satır sonu, pre-commit ve katkı rehberi
+- Yapılan: `.gitattributes` (`* text=auto eol=lf`, görüntü ve PDF dosyaları binary), `.pre-commit-config.yaml` (`check-added-large-files` 1000 KB, `end-of-file-fixer`, `trailing-whitespace`, `ruff`, `ruff-format`, commit mesajı için `conventional-pre-commit`), `CONTRIBUTING.md` eklendi.
+- Neden: Windows'ta geliştirilen dosyalar CI ve Colab'da (Linux) satır sonu farkı yüzünden değişmiş görünmesin. Büyük dosya ve kurala uymayan commit mesajı push'tan önce yerelde yakalansın.
+- Sonuç / çıktı: `ruff check` ve `ruff format --check` temiz.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Sabitler (`config.py`)
+- Yapılan: Sınıf sırası, Türkçe sınıf adları, giriş boyutu (224), seed (42), bölme kat sayıları (7/1/2) ve önbellek boyutu (512 px) tek dosyada toplandı.
+- Neden: Tüm modüller aynı sınıf sırasını ve seed'i kullanmalı ([S01](S01-Arayuz-Sozlesmesi.md)). YAML tabanlı yapılandırma yerine Python sabitleri seçildi; ayarlar komut satırı argümanlarıyla değiştirilebiliyor.
+- Sonuç / çıktı: Sınıf sırasını denetleyen birim testi eklendi.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+- Paket `pip install -e ".[tf,dev]"` ile kuruluyor, testler geçiyor.
+- Kapsamdan çıkarılanlar ve nedenleri:
+  - `configs/*.yaml`, `seed.py`, `runinfo.py` ayrı modül olarak yazılmadı. Sabitler `config.py`'de, seed ve çalışma bilgisi eğitim kodunda ([C04](C04-Egitim-Betigi.md)) tutulur. Teslim tarihine göre modül sayısı azaltıldı.
+  - `tensorflow` / `tensorflow-cpu` CI kurulum süresi karşılaştırması yapılmadı; CI doğrudan `tensorflow-cpu` kullanır.
 
 ## Karşılaşılan sorunlar
 

@@ -1,0 +1,39 @@
+[project]
+name = "sugarcane"
+version = "1.0.0"
+description = "Sugarcane leaf disease classification with a custom CNN and transfer learning"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pillow",
+    "imagehash",
+    "scikit-learn",
+    "scipy",
+    "matplotlib",
+    "optuna",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+tf = ["tensorflow-cpu>=2.16"]
+app = ["gradio"]
+dev = ["pytest", "pytest-cov", "ruff", "pre-commit"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: end-to-end tests on synthetic data"]
