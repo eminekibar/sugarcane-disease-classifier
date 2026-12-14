@@ -210,7 +210,22 @@ Tüm modeller aynı test kümesinde (462 görüntü) aynı kodla değerlendirilm
 
 ### 7.2. Transfer learning modelleri
 
-[SONUÇ BEKLENİYOR: dört modelin tablosu ve grafikleri]
+**Tablo 7.** Transfer learning modellerinin sonuçları (test: 462 görüntü; köşeli parantez içinde bootstrap %95 güven aralığı)
+
+| Model | Aşama | En iyi / çalışan epoch | Train Acc. | Val Acc. | Test Acc. | Test Balanced Acc. | Test macro-F1 | Test MCC | Test ROC AUC | Süre (dk) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| EfficientNetV2B0 | frozen | 24/29 | 0,876 | 0,835 | 0,794 | 0,794 | 0,792 [0,756–0,825] | 0,746 | 0,966 | 17 |
+| EfficientNetV2B0 | finetune | 20/20 | 0,936 | 0,918 | **0,900** | **0,895** | **0,897** [0,866–0,923] | **0,876** | **0,990** | 16 |
+| MobileNetV3Large | frozen | 29/30 | 0,883 | 0,840 | 0,861 | 0,855 | 0,857 [0,824–0,888] | 0,827 | 0,975 | 19 |
+| DenseNet121 | frozen | 30/30 | 0,886 | 0,840 | 0,855 | 0,851 | 0,852 [0,819–0,883] | 0,819 | 0,980 | 21 |
+| ResNet50V2 | frozen | 26/29 | 0,874 | 0,814 | 0,820 | 0,822 | 0,820 [0,785–0,855] | 0,775 | 0,963 | 18 |
+
+Gözlemler:
+
+- **İnce ayarın etkisi:** EfficientNetV2B0'da gövdenin açılması test doğruluğunu 0,794'ten 0,900'e, macro-F1'i 0,792'den 0,897'ye çıkarmıştır. İki aşamanın güven aralıkları örtüşmemektedir. ImageNet fotoğrafları ile yaprak lezyonları arasındaki alan farkı büyük olduğundan yalnızca sınıflandırıcı başlığının eğitilmesi yetersiz kalmaktadır.
+- **Dondurulmuş gövdelerde sıralama:** MobileNetV3Large (0,857) ve DenseNet121 (0,852) birbirine yakındır; ResNet50V2 en büyük model olmasına rağmen en düşük sonucu vermiştir (0,820). Model boyutu tek başına başarıyı belirlememektedir.
+- **Epoch sınırı:** DenseNet121 (30/30) ve EfficientNetV2B0 ince ayar aşaması (20/20) en iyi sonuca son epoch'ta ulaşmıştır; bu modeller daha uzun eğitilirse sonuçların artması beklenir.
+- **Sınıf bazında (EfficientNetV2B0 finetune):** En düşük recall Mosaic (0,789) ve Yellow (0,847) sınıflarındadır. En sık hata Mosaic görüntülerinin Healthy olarak tahmin edilmesidir (9 görüntü). Mozaik belirtisi açık yeşil ince çizgilerden oluştuğundan erken evrede sağlıklı yaprağa çok benzer.
 
 ### 7.3. Karşılaştırma
 
@@ -218,7 +233,9 @@ Tüm modeller aynı test kümesinde (462 görüntü) aynı kodla değerlendirilm
 
 ### 7.4. Grad-CAM ve hata analizi
 
-[SONUÇ BEKLENİYOR]
+Grad-CAM, sınıf skorunun son evrişim çıktısına göre gradyanlarını kullanarak modelin karar verirken görüntünün hangi bölgelerine baktığını gösterir. Her sınıftan bir doğru ve (varsa) bir yanlış test örneği için ısı haritaları üretilmiştir.
+
+EfficientNetV2B0 (finetune) için doğru sınıflandırılan Rust, Yellow ve RedRot örneklerinde ısı haritası lezyonların bulunduğu bölgelerde yoğunlaşmaktadır: pas lekeleri, sararmış yaprak kenarı ve kırmızı çürüklük bölgesi. Healthy örneğinde ise etkinliğin bir kısmı yaprak dışındaki arka plana düşmektedir; bu, modelin sağlıklı sınıfında kısmen arka plan ipuçlarını kullanabildiğini göstermektedir. Yanlış sınıflandırılan örneklerin güven değerleri düşüktür (%47–%63); model bu görüntülerde kararsızdır. Hatalı RedRot → Rust tahmininde ısı haritası kırmızı lezyon çizgisi üzerindedir: iki hastalık da kırmızı-kahverengi renk taşıdığından karışmaktadır.
 
 ## 8. Tartışma ve Sınırlılıklar
 
