@@ -1,0 +1,7 @@
+label,train,val,test,Toplam
+Healthy,333,48,95,476
+Mosaic,263,37,76,376
+RedRot,362,52,104,518
+Rust,313,45,89,447
+Yellow,347,49,98,494
+Toplam,1618,231,462,2311
