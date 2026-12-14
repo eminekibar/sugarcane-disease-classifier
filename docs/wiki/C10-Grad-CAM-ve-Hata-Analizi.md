@@ -61,11 +61,24 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Grad-CAM fonksiyonu
+- Yapılan: `sugarcane.explain.gradcam.gradcam(model, image, class_idx=None, layer_name=None)` ve `overlay(image, heatmap, alpha=0.4)` yazıldı. Fonksiyon ısı haritasını, açıklanan sınıfı ve olasılıkları döndürür.
+- Neden: Projedeki tüm modeller `gap` adlı bir `GlobalAveragePooling2D` katmanıyla bitiyor. Son konvolüsyon öznitelik haritası bu katmanın girişi olduğu için, transfer modellerinde gövde iç içe bir model olsa da ayrıca katman adı aramaya gerek kalmıyor. Bu, kapsamdaki "iç içe gövdeye erişim" sorununu tek bir adlandırma kuralıyla çözüyor; `layer_name` ile başka bir katman da seçilebiliyor.
+- Sonuç / çıktı: Isı haritası giriş boyutunda ve [0, 1] aralığında.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Hata analizi betiği
+- Yapılan: `python -m sugarcane.explain.analysis --run <klasör>`: test kümesinde yanlış sınıflandırılan görüntülerin listesi (`errors.csv`: gerçek sınıf, tahmin, güven, gerçek sınıfın olasılığı), en sık karışan sınıf çiftleri (`confused_pairs.csv`) ve her sınıf için bir doğru, bir yanlış örneğin Grad-CAM ızgarası (`figures/gradcam_grid.jpg`).
+- Neden: Bu analiz yalnızca raporlama amaçlıdır. Sonuçlarına bakılarak hiçbir model veya ayar değiştirilmez; aksi halde test kümesi model seçiminde kullanılmış olur.
+- Sonuç / çıktı: Gerçek analiz [C09](C09-Transfer-Learning-Egitimleri.md) ve [C07](C07-Final-CNN-Egitimi.md) çalıştırmaları bitince yapılacak.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Testler
+- Yapılan: 9 test: küçük CNN ve dört transfer modeli (`weights=None`) için ısı haritası şekli ve aralığı; `class_idx` verildiğinde o sınıfın açıklanması; yalnızca sol üst çeyreğe tepki veren bir modelde ısı haritasının o bölgede yoğunlaşması; `overlay` çıktısı; hata tabloları ve ızgara üretimi.
+- Neden: Isı haritasının doğru bölgeyi gösterdiği, sonucu bilinen yapay bir modelle doğrulanır; yalnızca "hata vermiyor" testi yeterli değildir.
+- Sonuç / çıktı: 9 test geçti.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
