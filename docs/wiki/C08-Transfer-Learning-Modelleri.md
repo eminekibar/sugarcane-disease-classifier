@@ -70,11 +70,26 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Model kurucusu
+- Yapılan: `sugarcane.models.transfer.build_transfer_model(name, input_shape, num_classes, dropout, train_base, weights)` yazıldı. Yapı: giriş → modele özgü ön işleme katmanı → ön eğitilmiş gövde (`include_top=False`, `weights="imagenet"`, `training=False` ile çağrılır) → `GlobalAveragePooling2D` → `Dropout(0.3)` → `Dense(5, softmax, float32)`. İnce ayar için `set_base_trainable(model, True)` ve gövdeye erişmek için `base_model(model)` eklendi.
+- Neden: Gövde `training=False` ile çağrıldığı için ince ayarda gövde açıldığında da BatchNormalization katmanları çıkarım modunda kalır; Keras transfer learning kılavuzunun önerdiği yöntem budur. Gövdenin ayrı bir alt model olarak tutulması dondurma/açma işlemini tek satıra indirir ve Grad-CAM'de ([C10](C10-Grad-CAM-ve-Hata-Analizi.md)) gövdenin son öznitelik haritasına erişimi kolaylaştırır.
+- Sonuç / çıktı: Dört model 224×224 girişte kuruldu:
+
+| Model | Toplam parametre | Gövde | Eğitilen (dondurulmuş gövdeyle) | Ön işleme (model içinde) |
+|---|---|---|---|---|
+| ResNet50V2 | 23.575.045 | 23.564.800 | 10.245 | `Rescaling(1/127.5, offset=-1)` → [-1, 1] |
+| DenseNet121 | 7.042.629 | 7.037.504 | 5.125 | `Rescaling(1/255)` + ImageNet ortalama/std `Normalization` |
+| MobileNetV3Large | 3.001.157 | 2.996.352 | 4.805 | Ağın içinde (`include_preprocessing=True`), giriş [0, 255] |
+| EfficientNetV2B0 | 5.925.717 | 5.919.312 | 6.405 | Ağın içinde (`include_preprocessing=True`), giriş [0, 255] |
+
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Testler
+- Yapılan: `weights=None` ile 15 birim testi (CI'da ağırlık indirilmez): dört modelde çıktının olasılık dağılımı olması; dondurulmuş gövdede eğitilebilir ağırlık olmaması ve yalnızca sınıflandırma katmanının eğitilmesi; gövdeye giren değerin `keras.applications.<model>.preprocess_input` çıktısıyla aynı olması (dört model için); gövde açıldığında eğitilebilir ağırlık sayısının artması; kaydedilip yeniden yüklenen modelin aynı tahmini vermesi; bilinmeyen model adında hata.
+- Neden: Yanlış ön işleme hata vermez, yalnızca doğruluğu sessizce düşürür. Bu yüzden her model için Keras'ın kendi fonksiyonuyla karşılaştırılır. `Lambda` katmanı kullanılmadığı için model `.keras` biçiminde sorunsuz kaydedilip yükleniyor.
+- Sonuç / çıktı: 15 test geçti.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
