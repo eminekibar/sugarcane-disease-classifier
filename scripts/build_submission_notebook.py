@@ -226,6 +226,36 @@ for title in [t for t in ("CNN", best_tl) if t in compare_runs]:
     show(out, width=800)
 """
 
+PREDICT = r"""
+import matplotlib.pyplot as plt
+from PIL import Image as PILImage
+
+from sugarcane.config import CLASS_NAMES_TR
+from sugarcane.data.pipeline import prepare_single_image
+
+model = keras.models.load_model(CNN_RUN / "model.keras")
+cfg = yaml.safe_load((CNN_RUN / "config.yaml").read_text(encoding="utf-8"))
+test = pd.read_csv("data/splits/split_v1.csv").query("split == 'test'")
+sample = test.groupby("label", group_keys=False).sample(2, random_state=0)
+fig, axes = plt.subplots(2, 5, figsize=(16, 7.5))
+for ax, (_, row) in zip(axes.T.flat, sample.iterrows()):
+    image = np.asarray(PILImage.open(Path("data/processed") / row["path"]).convert("RGB"))
+    x = prepare_single_image(image, cfg["img_size"], cfg["resize_method"])
+    prob = model.predict(x, verbose=0)[0]
+    k = int(prob.argmax())
+    ok = CLASS_NAMES[k] == row["label"]
+    ax.imshow(image)
+    ax.set_title(f"Gerçek: {CLASS_NAMES_TR[row['label']]}\nTahmin: {CLASS_NAMES_TR[CLASS_NAMES[k]]} (%{100 * prob[k]:.1f})",
+                 fontsize=10, color="green" if ok else "red")
+    ax.axis("off")
+fig.suptitle("Final CNN: her sınıftan iki test görüntüsü için tek görüntü tahmini")
+fig.tight_layout()
+out = CNN_RUN / "figures" / "sample_predictions.png"
+fig.savefig(out, dpi=90)
+plt.close(fig)
+show(out, width=950)
+"""
+
 # Code cells inserted after the markdown section whose heading starts with the key.
 AFTER = {
     "### 2.3.": DATA,
@@ -238,6 +268,7 @@ AFTER = {
     "### 7.2.": TRANSFER,
     "### 7.3.": COMPARE,
     "### 7.4.": GRADCAM,
+    "### 7.5.": PREDICT,
 }
 
 

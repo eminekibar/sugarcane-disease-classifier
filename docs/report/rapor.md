@@ -313,6 +313,10 @@ EfficientNetV2B0 (finetune) için doğru sınıflandırılan Rust, Yellow ve Red
 
 Özel CNN'de ısı haritaları büyük ölçüde yaprak yüzeyi üzerindedir; Healthy, Rust ve Yellow örneklerinde etkinlik yaprağın orta damarı boyunca ve lekeli bölgelerde yoğunlaşmaktadır. Arka plan etkisi EfficientNetV2B0'a göre daha azdır. Yanlış örneklerden Rust → Yellow tahmini (%96 güven) dikkat çekicidir: görüntüdeki yaprak hem pas lekeleri hem de belirgin sararma taşımaktadır ve model sararmış kenarlara odaklanmıştır. Bu örnek, tek etiketli sınıflandırmanın birden fazla belirti taşıyan yapraklarda yetersiz kalabileceğini göstermektedir. Diğer yanlış örneklerde güven düşüktür (%57–%75).
 
+### 7.5. Örnek tahminler
+
+Final CNN'in tek görüntü üzerinde nasıl kullanıldığını göstermek için her sınıftan iki test görüntüsü rastgele seçilmiş (seed 0), kullanıcı uygulamasında kullanılacak tek görüntü ön işleme fonksiyonuyla (`prepare_single_image`) modele verilmiştir. Her görüntünün altında gerçek sınıf, tahmin edilen sınıf ve olasılığı yazılıdır. Seçilen 10 görüntünün tamamı doğru sınıflandırılmıştır; güven çoğunlukla %95'in üzerindedir. En düşük güven (%59,3) bir Mosaic örneğindedir; bu, Mosaic sınıfının en zor sınıf olduğu bulgusuyla uyumludur. Aynı ön işleme ve tahmin adımları, yönergenin istediği kullanıcı uygulamasının temelini oluşturur.
+
 ## 8. Tartışma ve Sınırlılıklar
 
 **Sıfırdan eğitilen CNN'in transfer modelleriyle yarışabilmesi.** Veri setinde yaklaşık 1600 eğitim görüntüsü olmasına rağmen 1,2 milyon parametreli CNN, dondurulmuş gövdeli transfer modellerini anlamlı biçimde geçmiştir. Olası nedenler: (1) Hastalık belirtileri renk ve doku gibi düşük seviyeli özelliklerdir; bunlar için ImageNet'in nesne düzeyindeki özellikleri gerekli değildir. (2) Dondurulmuş gövdelerde yalnızca 5–10 bin parametre eğitilmiş, özellikler yeni alana uyarlanmamıştır. Gövde açıldığında (EfficientNetV2B0 ince ayar) transfer modeli CNN ile aynı düzeye çıkmıştır. (3) CNN için hiperparametre araması yapılmış, transfer modelleri yönerge gereği optimize edilmemiştir; karşılaştırma bu açıdan CNN lehinedir.
