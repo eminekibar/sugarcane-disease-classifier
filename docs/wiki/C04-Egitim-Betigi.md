@@ -71,11 +71,25 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Eğitim betiği
+- Yapılan: `sugarcane.training.train` yazıldı. Komut: `python -m sugarcane.training.train --config <yaml> [anahtar=değer ...] [--out <klasör>] [--no-test]`. Yapılandırma üç katmanlı: koddaki varsayılanlar → YAML dosyası → komut satırı. Bilinmeyen anahtar hata verir. Model fabrikası `cnn` ([C03](C03-CNN-Mimarisi.md), Cemre) veya `transfer:<ad>` ([C08](C08-Transfer-Learning-Modelleri.md)). Optimizer fabrikası: `adam`, `sgd` (momentum 0.9, Nesterov), `rmsprop`; `learning_rate` ve `weight_decay`. Loss `SparseCategoricalCrossentropy`.
+- Callback'ler: `EarlyStopping(val_loss, patience=8, min_delta=1e-4, restore_best_weights=True)`, `ModelCheckpoint(val_loss, save_best_only=True)`, `ReduceLROnPlateau(val_loss, factor=0.5, patience=3, min_lr=1e-6)`, `CSVLogger`, `TerminateOnNaN`. En fazla 100 epoch (yapılandırmadan değiştirilebilir).
+- Neden: Kararlar sayfanın "Planlanan kararlar" tablosundaki gibi uygulandı. Yapılandırmanın `config.yaml` olarak çalıştırma klasörüne yazılması, her sonucun hangi ayarlarla üretildiğini kanıtlar.
+- Sonuç / çıktı: Her çalıştırma [S01](S01-Arayuz-Sozlesmesi.md) klasörünü üretir: `config.yaml`, `run.json` (seed, en iyi epoch, en iyi val_loss, süre, parametre sayıları, git SHA, TensorFlow sürümü, GPU adı), `model.keras`, `history.json`, `history.csv`, `predictions_{train,val,test}.npz`. Tahminler en iyi ağırlıklarla, augmentation ve dropout kapalıyken, `split_v1.csv` sırasıyla yazılır.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · HPO modu ve iki aşamalı transfer eğitimi
+- Yapılan: `train(config, run_dir, evaluate_test=False)` ve `--no-test` seçeneği test alt kümesini hiç yüklemez. `extra_callbacks` parametresi Optuna'nın budama callback'i için eklendi ([C06](C06-Hiperparametre-Optimizasyonu.md)). `fine_tune_from=<klasör>` verildiğinde önceki aşamanın en iyi modeli yüklenir, gövde açılır ve yeni öğrenme oranıyla eğitim sürer ([C09](C09-Transfer-Learning-Egitimleri.md) aşama 2). `configs/transfer.yaml` ve `configs/transfer_finetune.yaml` dört model için ortak tarifi tutar. `mixed_precision: true` seçeneği eklendi; varsayılan kapalı.
+- Neden: Yönergenin "test kümesi model seçiminde kullanılmaz" kuralı kod düzeyinde garanti edilir ve testle denetlenir.
+- Sonuç / çıktı: Testler aşağıda.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Testler
+- Yapılan: Birim testleri: yapılandırma katmanları ve üzerine yazma, bilinmeyen anahtarda hata, üç optimizer'ın sınıfı, öğrenme oranı ve weight decay değeri, SGD'nin Nesterov momentumu; HPO modunda veri yükleme fonksiyonu izlenerek test alt kümesinin hiç istenmediği. Entegrasyon testi: sentetik veriyle (32 px, ağırlıksız MobileNetV3Large) dondurulmuş aşama → tüm S01 dosyaları → kaydedilen modelin kayıtlı tahminleri yeniden üretmesi → ince ayar aşaması (eğitilen parametre sayısının artması) → `evaluate_run`.
+- Neden: Cemre'nin CNN ve Optuna çalışmaları bu betiği değiştirmeden kullanacak; arayüz bozulursa CI'da görülür.
+- Sonuç / çıktı: 8 test geçti.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
