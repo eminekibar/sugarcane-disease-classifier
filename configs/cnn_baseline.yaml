@@ -1,0 +1,16 @@
+# C05 baseline: default CNN hyperparameters. Only resize_method changes between runs.
+model: cnn
+img_size: 224
+resize_method: stretch
+batch_size: 32
+seed: 42
+optimizer: adam
+learning_rate: 0.001
+weight_decay: 0.0
+epochs: 40
+early_stopping_patience: 8
+reduce_lr_patience: 3
+dropout: 0.3
+base_filters: 32
+kernel_size: 3
+dense_units: 128
