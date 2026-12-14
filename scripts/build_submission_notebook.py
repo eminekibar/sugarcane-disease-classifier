@@ -227,33 +227,38 @@ for title in [t for t in ("CNN", best_tl) if t in compare_runs]:
 """
 
 PREDICT = r"""
-import matplotlib.pyplot as plt
-from PIL import Image as PILImage
+import shutil
 
-from sugarcane.config import CLASS_NAMES_TR
-from sugarcane.data.pipeline import prepare_single_image
+from sugarcane.predict import predict_file
 
-model = keras.models.load_model(CNN_RUN / "model.keras")
-cfg = yaml.safe_load((CNN_RUN / "config.yaml").read_text(encoding="utf-8"))
-test = pd.read_csv("data/splits/split_v1.csv").query("split == 'test'")
-sample = test.groupby("label", group_keys=False).sample(2, random_state=0)
-fig, axes = plt.subplots(2, 5, figsize=(16, 7.5))
-for ax, (_, row) in zip(axes.T.flat, sample.iterrows()):
-    image = np.asarray(PILImage.open(Path("data/processed") / row["path"]).convert("RGB"))
-    x = prepare_single_image(image, cfg["img_size"], cfg["resize_method"])
-    prob = model.predict(x, verbose=0)[0]
-    k = int(prob.argmax())
-    ok = CLASS_NAMES[k] == row["label"]
-    ax.imshow(image)
-    ax.set_title(f"Gerçek: {CLASS_NAMES_TR[row['label']]}\nTahmin: {CLASS_NAMES_TR[CLASS_NAMES[k]]} (%{100 * prob[k]:.1f})",
-                 fontsize=10, color="green" if ok else "red")
-    ax.axis("off")
-fig.suptitle("Final CNN: her sınıftan iki test görüntüsü için tek görüntü tahmini")
-fig.tight_layout()
-out = CNN_RUN / "figures" / "sample_predictions.png"
-fig.savefig(out, dpi=90)
-plt.close(fig)
-show(out, width=950)
+# Photos saved from a web search on 14.12.2026, one per class, in the order of the search terms.
+# The label is the search term; it was not checked by an expert.
+WEB = Path("../deneme")
+photos = [
+    ("images.jpg", "Rust", "sugarcane rust leaf"),
+    ("images (1).jpg", "RedRot", "sugarcane red rot leaf"),
+    ("images (2).jpg", "Mosaic", "sugarcane mosaic virus leaf"),
+    ("images (3).jpg", "Yellow", "sugarcane yellow leaf disease"),
+    ("1-s2.0-S2352340924002373-fx11.jpg", "Healthy", "healthy sugarcane leaf"),
+]
+models = {"Özel CNN": CNN_RUN, "EfficientNetV2B0 (finetune)": RUNS / "EfficientNetV2B0" / "finetune"}
+rows = []
+for mname, run in models.items():
+    model = keras.models.load_model(run / "model.keras")
+    cfg = yaml.safe_load((run / "config.yaml").read_text(encoding="utf-8"))
+    out_dir = run / "figures" / "web"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, true, query in photos:
+        dst = out_dir / name
+        shutil.copy(WEB / name, dst)
+        label, prob, png = predict_file(model, cfg, dst)
+        rows.append({"Model": mname, "Arama": query, "Gerçek": true, "Tahmin": label,
+                     "Olasılık": float(prob.max()), "Doğru": label == true})
+        if mname == "Özel CNN":
+            show(png, width=900)
+web = pd.DataFrame(rows)
+display(web)
+display(web.groupby("Model")["Doğru"].agg(["sum", "count"]).rename(columns={"sum": "Doğru", "count": "Fotoğraf"}))
 """
 
 # Code cells inserted after the markdown section whose heading starts with the key.
@@ -283,6 +288,7 @@ SOURCES = [
     ("Değerlendirme metrikleri, bootstrap ve McNemar", "src/sugarcane/evaluation/metrics.py"),
     ("Değerlendirme çıktıları (grafikler, raporlar)", "src/sugarcane/evaluation/evaluate.py"),
     ("Grad-CAM", "src/sugarcane/explain/gradcam.py"),
+    ("Tek fotoğraf için tahmin", "src/sugarcane/predict.py"),
 ]
 
 APPENDIX_INTRO = """## Ek B. Kaynak Kod

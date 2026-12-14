@@ -301,7 +301,7 @@ Karşılaştırmada her transfer modelinin doğrulama macro-F1'i en yüksek aşa
 | CNN – DenseNet121 (frozen) | 55 | 25 | 0,001 | 0,004 |
 | CNN – ResNet50V2 (frozen) | 72 | 26 | < 0,001 | < 0,001 |
 
-Özel CNN, test kümesindeki tüm metriklerde en yüksek değeri almıştır. Dondurulmuş gövdeli üç transfer modeline göre fark istatistiksel olarak anlamlıdır (Holm düzeltmeli p < 0,01). EfficientNetV2B0 ince ayar modeline göre ise CNN'in 2 puanlık doğruluk üstünlüğü anlamlı değildir (p = 0,298): iki modelin yalnızca birinin doğru bildiği 59 görüntünün 34'ünü CNN, 25'ini EfficientNetV2B0 doğru sınıflandırmıştır ve bu dağılım tesadüfle açıklanabilir. Ayrıca doğrulama kümesinde EfficientNetV2B0 (0,918) CNN'den (0,913) biraz yüksektir. Bu nedenle iki model arasında kesin bir üstünlük iddia edilmemektedir; CNN aynı başarıyı yaklaşık beş kat daha az parametre ve yedi kat daha küçük model dosyasıyla sağlamaktadır.
+Özel CNN, test kümesindeki tüm metriklerde en yüksek değeri almıştır. Dondurulmuş gövdeli üç transfer modeline göre fark istatistiksel olarak anlamlıdır (Holm düzeltmeli p < 0,01). EfficientNetV2B0 ince ayar modeline göre ise CNN'in 2 puanlık doğruluk üstünlüğü anlamlı değildir (p = 0,298): iki modelin yalnızca birinin doğru bildiği 59 görüntünün 34'ünü CNN, 25'ini EfficientNetV2B0 doğru sınıflandırmıştır ve bu dağılım tesadüfle açıklanabilir. Ayrıca doğrulama kümesinde EfficientNetV2B0 (0,918) CNN'den (0,913) biraz yüksektir. Bu nedenle iki model arasında kesin bir üstünlük iddia edilmemektedir; CNN aynı test başarısını yaklaşık beş kat daha az parametre ve yedi kat daha küçük model dosyasıyla sağlamaktadır. Ancak Bölüm 7.5'teki veri seti dışı denemede EfficientNetV2B0 daha iyi genellemiştir.
 
 Planlanan CPU çıkarım süresi ölçümü teslim öncesinde tamamlanamamıştır.
 
@@ -313,9 +313,22 @@ EfficientNetV2B0 (finetune) için doğru sınıflandırılan Rust, Yellow ve Red
 
 Özel CNN'de ısı haritaları büyük ölçüde yaprak yüzeyi üzerindedir; Healthy, Rust ve Yellow örneklerinde etkinlik yaprağın orta damarı boyunca ve lekeli bölgelerde yoğunlaşmaktadır. Arka plan etkisi EfficientNetV2B0'a göre daha azdır. Yanlış örneklerden Rust → Yellow tahmini (%96 güven) dikkat çekicidir: görüntüdeki yaprak hem pas lekeleri hem de belirgin sararma taşımaktadır ve model sararmış kenarlara odaklanmıştır. Bu örnek, tek etiketli sınıflandırmanın birden fazla belirti taşıyan yapraklarda yetersiz kalabileceğini göstermektedir. Diğer yanlış örneklerde güven düşüktür (%57–%75).
 
-### 7.5. Örnek tahminler
+### 7.5. Veri seti dışı fotoğraflarla deneme
 
-Final CNN'in tek görüntü üzerinde nasıl kullanıldığını göstermek için her sınıftan iki test görüntüsü rastgele seçilmiş (seed 0), kullanıcı uygulamasında kullanılacak tek görüntü ön işleme fonksiyonuyla (`prepare_single_image`) modele verilmiştir. Her görüntünün altında gerçek sınıf, tahmin edilen sınıf ve olasılığı yazılıdır. Seçilen 10 görüntünün tamamı doğru sınıflandırılmıştır; güven çoğunlukla %95'in üzerindedir. En düşük güven (%59,3) bir Mosaic örneğindedir; bu, Mosaic sınıfının en zor sınıf olduğu bulgusuyla uyumludur. Aynı ön işleme ve tahmin adımları, yönergenin istediği kullanıcı uygulamasının temelini oluşturur.
+Test kümesi, eğitim verisiyle aynı kaynaktan gelir. Modellerin farklı kaynaktaki fotoğraflarda nasıl davrandığını görmek için internetteki görsel aramasından her sınıf için bir fotoğraf indirilmiş (arama terimleri: "sugarcane rust leaf", "sugarcane red rot leaf", "sugarcane mosaic virus leaf", "sugarcane yellow leaf disease", "healthy sugarcane leaf") ve özel CNN ile en iyi transfer modeli olan EfficientNetV2B0'a verilmiştir. Tahmin için kullanıcı uygulamasında da kullanılacak `sugarcane.predict` modülü kullanılmıştır.
+
+**Tablo 14.** Veri seti dışı fotoğraflarda tahminler
+
+| Gerçek sınıf (arama terimi) | Özel CNN | EfficientNetV2B0 (finetune) |
+|---|---|---|
+| Rust | RedRot (%72,6) ✗ | Rust ✓ |
+| RedRot | RedRot (%97,9) ✓ | RedRot ✓ |
+| Mosaic | RedRot (%92,9) ✗ | Rust ✗ |
+| Yellow | RedRot (%63,6) ✗ | Yellow ✓ |
+| Healthy | Mosaic (%47,4) ✗ | RedRot ✗ |
+| **Doğru** | **1 / 5** | **3 / 5** |
+
+Test kümesinde en yüksek başarıyı gösteren özel CNN, veri seti dışındaki fotoğrafların beşinden yalnızca birini doğru sınıflandırmış ve dördüne RedRot demiştir. EfficientNetV2B0 beş fotoğraftan üçünü doğru bilmiştir. İnternetten alınan fotoğraflar veri setindekilerden farklıdır: küçük (225–480 piksel), çoğunlukla kare kırpılmış, yakın çekim ve farklı ışık koşullarındadır. Bu bir alan kayması (domain shift) örneğidir. Sıfırdan eğitilen CNN yalnızca bu veri setinin çekim koşullarını öğrenmişken, milyonlarca ImageNet görüntüsüyle ön eğitilmiş model daha genel özellikler taşımaktadır. Beş fotoğraf kesin bir sonuç için yetersizdir ve etiketler uzman tarafından doğrulanmamıştır; yine de bu deneme, test kümesi başarısının gerçek kullanım koşullarına doğrudan aktarılamayacağını göstermektedir.
 
 ## 8. Tartışma ve Sınırlılıklar
 
@@ -332,11 +345,11 @@ Final CNN'in tek görüntü üzerinde nasıl kullanıldığını göstermek içi
 - İnce ayar yalnızca EfficientNetV2B0'a uygulanmıştır. Diğer üç modelin ince ayarlı sonuçları bilinmemektedir.
 - DenseNet121 ve EfficientNetV2B0 ince ayar aşaması en iyi sonuca son epoch'ta ulaşmıştır; epoch sınırı bu modelleri sınırlamış olabilir.
 - Yeniden boyutlandırma yöntemi (stretch) deneyle seçilmemiştir.
-- Görüntüler tek bir veri setinden gelmektedir; farklı çekim koşullarında (ışık, kamera, arka plan) başarının korunup korunmadığı test edilmemiştir.
+- Görüntüler tek bir veri setinden gelmektedir. Bölüm 7.5'teki küçük denemede özel CNN veri seti dışındaki beş fotoğraftan yalnızca birini doğru sınıflandırmıştır; farklı kaynaklardan toplanmış, etiketleri doğrulanmış bir dış test kümesiyle sistematik bir değerlendirme yapılmamıştır.
 
 ## 9. Sonuç
 
-Şeker kamışı yaprak görüntülerinin beş sınıfa ayrılması için sıfırdan tasarlanan bir CNN ve dört transfer learning modeli aynı veri bölmesi ve aynı değerlendirme koduyla karşılaştırılmıştır. Optuna ile seçilen hiperparametrelerle eğitilen CNN, test kümesinde 0,920 doğruluk, 0,918 macro-F1, 0,900 MCC ve 0,993 ROC AUC elde etmiştir. CNN, dondurulmuş gövdeli MobileNetV3Large, DenseNet121 ve ResNet50V2'den istatistiksel olarak anlamlı biçimde daha başarılıdır; gövdesi ince ayarlanmış EfficientNetV2B0 ile (test doğruluğu 0,900) arasındaki fark anlamlı değildir. Transfer modellerinde ince ayarın etkisi belirgindir (EfficientNetV2B0'da doğruluk 0,794'ten 0,900'e). Daha uzun hiperparametre araması, çok seed'li tekrar ve tüm transfer modellerine ince ayar uygulanması sonraki çalışma olarak önerilmektedir.
+Şeker kamışı yaprak görüntülerinin beş sınıfa ayrılması için sıfırdan tasarlanan bir CNN ve dört transfer learning modeli aynı veri bölmesi ve aynı değerlendirme koduyla karşılaştırılmıştır. Optuna ile seçilen hiperparametrelerle eğitilen CNN, test kümesinde 0,920 doğruluk, 0,918 macro-F1, 0,900 MCC ve 0,993 ROC AUC elde etmiştir. CNN, dondurulmuş gövdeli MobileNetV3Large, DenseNet121 ve ResNet50V2'den istatistiksel olarak anlamlı biçimde daha başarılıdır; gövdesi ince ayarlanmış EfficientNetV2B0 ile (test doğruluğu 0,900) arasındaki fark anlamlı değildir. Transfer modellerinde ince ayarın etkisi belirgindir (EfficientNetV2B0'da doğruluk 0,794'ten 0,900'e). İnternetten alınan beş fotoğrafla yapılan denemede ise EfficientNetV2B0 (3/5) özel CNN'den (1/5) daha iyi sonuç vermiştir; bu nedenle kullanıcı uygulaması için EfficientNetV2B0 daha güvenli bir seçimdir. Daha uzun hiperparametre araması, çok seed'li tekrar ve tüm transfer modellerine ince ayar uygulanması sonraki çalışma olarak önerilmektedir.
 
 ## Ek A. Yazılım Süreci
 
