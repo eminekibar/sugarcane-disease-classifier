@@ -68,15 +68,39 @@ Bu görev kritik yoldadır. Cemre'nin gerçek veriyle yapacağı tüm eğitimler
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Grup bazlı stratified bölme
+- Yapılan: `sugarcane.data.split` yazıldı. `groups_v1.csv` üzerinde `StratifiedGroupKFold(n_splits=10, shuffle=True)` çalıştırıldı; 2 kat test, 1 kat doğrulama, 7 kat eğitim olarak atandı. `random_state` 0–49 arasında denendi; alt küme oranlarının 70/10/20'den en büyük sapması en küçük olan seed (30) seçildi. Komut: `python -m sugarcane.cli split`.
+- Neden: Stratified seçim her alt kümede sınıf oranlarını korur; grup bazlı seçim aynı fotoğraftan türeyen görüntülerin farklı alt kümelere düşmesini engeller. Seed seçiminde yalnızca alt küme boyutlarına bakıldı, hiçbir model sonucu kullanılmadı.
+- Sonuç / çıktı: `data/splits/split_v1.csv` ([S01](S01-Arayuz-Sozlesmesi.md) sütunları), `split_table.csv`, `split_summary.json`. Oranlar: eğitim %70,0, doğrulama %10,0, test %20,0. Birden fazla alt kümede bulunan grup sayısı 0.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Sızıntı denetimi
+- Yapılan: Her test görüntüsü için eğitim kümesindeki en yakın pHash komşusu bulundu (`data/splits/leakage_audit.csv`); en yakın 20 çift yan yana görselleştirildi.
+- Neden: Gruplamanın kaçırdığı bir yakın kopya olup olmadığını bağımsız olarak doğrulamak.
+- Sonuç / çıktı: Test ile eğitim arasındaki en küçük pHash uzaklığı 12, medyan 18. Yakın kopya eşiği (8) altında hiçbir çift yok. Görseldeki en yakın çiftler farklı fotoğraflar.
+
+![Sızıntı denetimi](img/E05-leakage-audit.jpg)
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Testler
+- Yapılan: Sentetik gruplu veriyle beş birim testi (kesişmeme, grup bütünlüğü, oranlar ±1,5 puan, sınıf payı ±3 puan, aynı seed aynı bölme). Repodaki `split_v1.csv` için ek test: grup bütünlüğü, oranlar, MD5 tekilliği, etiket indeksleri. Ham veri yerelde varsa tüm dosyaların varlığı da denetlenir (CI'da atlanır).
+- Neden: Repodaki bölme dosyası CI'da her PR'da yeniden denetlenir; elle yapılan bir değişiklik sızıntı oluşturursa PR kırmızıya döner.
+- Sonuç / çıktı: 7 test geçti.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur: seçilen seed, alt küme boyutları, sınıf × alt küme tablosu, sızıntı denetimi özeti.
+| Sınıf | Eğitim | Doğrulama | Test | Toplam |
+|---|---|---|---|---|
+| Healthy | 333 | 48 | 95 | 476 |
+| Mosaic | 263 | 37 | 76 | 376 |
+| RedRot | 362 | 52 | 104 | 518 |
+| Rust | 313 | 45 | 89 | 447 |
+| Yellow | 347 | 49 | 98 | 494 |
+| Toplam | 1618 | 231 | 462 | 2311 |
+
+Seçilen seed: 30. Oranlar 70,0 / 10,0 / 20,0. Test ile eğitim arasındaki en küçük pHash uzaklığı 12 (eşik 8).
 
 ## Karşılaşılan sorunlar
 
