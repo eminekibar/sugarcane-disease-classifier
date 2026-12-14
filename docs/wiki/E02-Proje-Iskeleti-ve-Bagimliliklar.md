@@ -95,7 +95,7 @@ Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın ne
 ### 14.12.2026 · Satır sonu, pre-commit ve katkı rehberi
 - Yapılan: `.gitattributes` (`* text=auto eol=lf`, görüntü ve PDF dosyaları binary), `.pre-commit-config.yaml` (`check-added-large-files` 1000 KB, `end-of-file-fixer`, `trailing-whitespace`, `ruff`, `ruff-format`, commit mesajı için `conventional-pre-commit`), `CONTRIBUTING.md` eklendi.
 - Neden: Windows'ta geliştirilen dosyalar CI ve Colab'da (Linux) satır sonu farkı yüzünden değişmiş görünmesin. Büyük dosya ve kurala uymayan commit mesajı push'tan önce yerelde yakalansın.
-- Sonuç / çıktı: `ruff check` ve `ruff format --check` temiz.
+- Sonuç / çıktı: `ruff check` ve `ruff format --check` temiz. `uv.lock` (1,1 MB, otomatik üretilen metin dosyası) büyük dosya denetiminden hariç tutuldu.
 - PR: bu görevin PR'ı
 
 ### 14.12.2026 · Sabitler (`config.py`)
