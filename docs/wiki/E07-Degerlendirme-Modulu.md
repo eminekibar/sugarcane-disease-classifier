@@ -77,11 +77,28 @@ Cemre eğitimleri bu modül bitmeden çalıştırabilir; tahminler dosyaya yazı
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Metrik fonksiyonları
+- Yapılan: `sugarcane.evaluation.metrics.compute_metrics(y_true, y_prob)` yazıldı: Accuracy, Balanced Accuracy, MCC; macro ve weighted Precision, Recall, F1; one-vs-rest macro ROC AUC. `bootstrap_ci` test görüntülerini 1000 kez yerine koyarak yeniden örnekler ve Accuracy, Balanced Accuracy, macro-F1, MCC, macro ROC AUC için %95 yüzdelik aralık verir (seed 42).
+- Neden: Sınıflar arasında görüntü sayısı farklı (Mosaic 376, RedRot 518). Accuracy tek başına büyük sınıfları öne çıkarır; Balanced Accuracy, macro-F1 ve MCC her sınıfa eşit ağırlık verir. Güven aralığı, 462 görüntülük test kümesinde iki model arasındaki küçük farkların anlamlı olup olmadığını gösterir.
+- Sonuç / çıktı: Elle hesaplanmış örnekte değerler doğrulandı (accuracy 0,8; balanced accuracy 0,85; MCC sklearn ile aynı).
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Çalıştırma klasörünün değerlendirilmesi
+- Yapılan: `sugarcane.evaluation.evaluate.evaluate_run(run_dir)` ve `python -m sugarcane.cli evaluate --run <klasör>` yazıldı. [S01](S01-Arayuz-Sozlesmesi.md) çalıştırma klasöründeki `predictions_*.npz`, `history.json`, `run.json` dosyalarını okur; şunları üretir:
+  - `metrics_train.json`, `metrics_val.json`, `metrics_test.json` (test için güven aralıklarıyla)
+  - `classification_report.txt` ve `.csv`
+  - `accuracy_table.csv` (Train / Validation / Test Accuracy)
+  - `figures/history.png` (accuracy ve loss, en iyi epoch işaretli), `figures/confusion_matrix.png` (sayı ve satır oranı), `figures/roc.png` (sınıf bazında, macro ve micro ortalama)
+- Neden: Eğitim kodu yalnızca tahminleri yazar, metrikler ayrı hesaplanır. Metrik kodu değişirse model yeniden eğitilmez; beş model aynı kodla değerlendirildiği için karşılaştırma adildir. Train Accuracy, augmentation ve dropout kapalıyken alınan `predictions_train.npz` dosyasından hesaplanır; Keras'ın eğitim sırasında raporladığı değer augmentation açıkken ölçüldüğü için kullanılmaz.
+- Sonuç / çıktı: Sentetik tahminlerle üretilen örnek grafikler kontrol edildi; eksen etiketleri ve sınıf adları Türkçe.
+- PR: bu görevin PR'ı
+
+### 14.12.2026 · Testler
+- Yapılan: Metrikler için 6, çalıştırma klasörü değerlendirmesi için 4 test. Model eğitmeden, S01 biçiminde sahte tahmin dosyaları üretilerek tüm çıktı dosyalarının oluştuğu, accuracy tablosunun metriklerle tuttuğu, güven aralıklarının yazıldığı ve test tahmini olmayan klasörün (HPO denemesi) hatasız işlendiği doğrulandı.
+- Neden: Değerlendirme kodu Cemre'nin eğitimleri bitmeden test edilebilmeli.
+- Sonuç / çıktı: 10 test geçti.
+- PR: bu görevin PR'ı
+
 
 ## Sonuçlar
 
