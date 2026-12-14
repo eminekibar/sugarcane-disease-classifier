@@ -168,9 +168,23 @@ Yönergedeki sekiz hiperparametrenin tamamı Optuna ile aranmıştır.
 - **Yöntem:** Optuna, TPE örnekleyici (`multivariate=True`, seed 42). TPE, önceki denemelerin sonuçlarından olasılık modeli kuran bir Bayesian optimizasyon yöntemidir; tam ızgara araması 4374 deneme gerektirirken aynı bütçede daha iyi bölgelere yönelir.
 - **Budama:** MedianPruner. Doğrulama doğruluğu aynı epoch'taki önceki denemelerin medyanının altında kalan denemeler erken durdurulur.
 - **Hedef:** En düşük doğrulama kaybındaki ağırlıklarla hesaplanan doğrulama macro-F1 değeri.
-- **Bütçe:** 45 dakika, deneme başına en fazla 15 epoch, Early Stopping sabrı 5.
+- **Bütçe:** 45 dakika, deneme başına en fazla 15 epoch, Early Stopping sabrı 5. Planlanan bütçe 30 denemeydi; teslim günü yaşanan zaman kısıtı nedeniyle süre sınırı kullanılmıştır.
 
-[SONUÇ BEKLENİYOR: deneme sayısı, budanan deneme, en iyi parametreler, optimizasyon geçmişi ve parametre önemi grafikleri]
+Arama Colab T4 üzerinde 45 dakika sürmüş ve 5 deneme tamamlanmıştır (her deneme yaklaşık 10 dakika). MedianPruner ilk 5 denemeyi budamadan referans olarak kullandığından hiçbir deneme budanmamıştır.
+
+**Tablo 6.** Optuna denemeleri (hedef: doğrulama macro-F1)
+
+| Deneme | Val macro-F1 | Learning rate | Batch | Optimizer | Dropout | Kernel | Filtre | Dense | Weight decay |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0,823 | 5,6e-4 | 16 | Adam | 0,2 | 5×5 | 16 | 256 | 1e-3 |
+| 1 | 0,804 | 1,9e-4 | 64 | Adam | 0,5 | 3×3 | 32 | 256 | 1e-3 |
+| 2 | 0,890 | 1,2e-4 | 16 | RMSprop | 0,3 | 3×3 | 32 | 256 | 1e-3 |
+| **3** | **0,907** | **5,2e-4** | **32** | **RMSprop** | **0,2** | **3×3** | **32** | **256** | **0** |
+| 4 | 0,836 | 4,2e-4 | 32 | Adam | 0,3 | 3×3 | 16 | 256 | 1e-3 |
+
+En iyi yapılandırma (deneme 3) final eğitimde kullanılmıştır: RMSprop, öğrenme oranı 5,2e-4, batch 32, dropout 0,2, 3×3 çekirdek, ilk blokta 32 filtre, 256 nöronlu tam bağlı katman, weight decay yok. Baseline'a göre (Tablo 4) doğrulama macro-F1 0,857'den 0,907'ye yükselmiştir.
+
+En iyi iki deneme RMSprop ve ilk blokta 32 filtre kullanmaktadır; 16 filtreli denemeler (0 ve 4) daha düşük kalmıştır. Ancak 5 deneme, hiperparametrelerin etkisi hakkında genelleme yapmak için azdır: TPE ilk denemelerde rastgele örnekleme yapar ve dense katman için beş denemede de 256 seçilmiştir. Bu nedenle parametre önemi grafiği yorumlanmamış, yalnızca bilgi amacıyla verilmiştir.
 
 ### 5.5. Transfer learning
 
@@ -181,7 +195,7 @@ Her modelde ImageNet ağırlıklı gövde dondurulmuş, üzerine `GlobalAverageP
 - **Aşama 1 (frozen):** Gövde dondurulmuş, yalnızca başlık eğitilir. Adam, öğrenme oranı 1e-3, en fazla 30 epoch, Early Stopping sabrı 5.
 - **Aşama 2 (finetune):** Aşama 1'in en iyi ağırlıklarından devam edilir, gövde açılır (BatchNormalization katmanları çıkarım modunda kalır). Adam, öğrenme oranı 1e-5, en fazla 20 epoch.
 
-**Tablo 6.** Transfer modellerinin parametre sayıları (224×224)
+**Tablo 7.** Transfer modellerinin parametre sayıları (224×224)
 
 | Model | Toplam parametre | Aşama 1'de eğitilen |
 |---|---|---|
@@ -210,7 +224,7 @@ Tüm modeller aynı test kümesinde (462 görüntü) aynı kodla değerlendirilm
 
 ### 7.2. Transfer learning modelleri
 
-**Tablo 7.** Transfer learning modellerinin sonuçları (test: 462 görüntü; köşeli parantez içinde bootstrap %95 güven aralığı)
+**Tablo 8.** Transfer learning modellerinin sonuçları (test: 462 görüntü; köşeli parantez içinde bootstrap %95 güven aralığı)
 
 | Model | Aşama | En iyi / çalışan epoch | Train Acc. | Val Acc. | Test Acc. | Test Balanced Acc. | Test macro-F1 | Test MCC | Test ROC AUC | Süre (dk) |
 |---|---|---|---|---|---|---|---|---|---|---|
