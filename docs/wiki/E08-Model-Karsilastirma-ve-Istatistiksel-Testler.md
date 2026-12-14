@@ -65,11 +65,18 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Karşılaştırma kodu
+- Yapılan: `sugarcane.evaluation.compare` ve `python -m sugarcane.cli compare --runs CNN=<klasör> ResNet50V2=<klasör> ... --reference CNN` yazıldı. Çıktılar:
+  - `comparison.csv`: her model için Train/Val Accuracy, Val macro-F1, test Accuracy, Balanced Accuracy, MCC, macro Precision/Recall/F1, macro ROC AUC ve %95 güven aralıkları; parametre sayısı, eğitilen parametre sayısı, `.keras` dosya boyutu, eğitim süresi, CPU çıkarım süresi.
+  - `mcnemar.csv`: özel CNN ile her transfer modeli arasında McNemar testi (uyumsuz çift sayısı 25'in altındaysa kesin binom testi, değilse süreklilik düzeltmeli ki-kare) ve Holm düzeltmeli p değerleri.
+  - `comparison.png`: metrik bazında çubuk grafik.
+- Neden: Test kümesi 462 görüntü; iki modelin accuracy farkı birkaç görüntüden oluşabilir. McNemar testi iki modelin aynı görüntüler üzerindeki hatalarını eşleştirerek farkın tesadüf olup olmadığını sınar. Dört karşılaştırma yapıldığı için Holm düzeltmesi uygulanır. CPU çıkarım süresi (batch 1, 10 ısınma sonrası 100 tekrarın medyanı) uygulama için model seçiminde (S02) doğruluk kadar önemlidir.
+- Sonuç / çıktı: Eğitilmiş model olmadan, sentetik tahminli üç çalıştırma klasörüyle 3 test yazıldı: tablo satırları, McNemar tablosu ve Holm düzeltmesi, eksik değerlendirmede anlaşılır hata. Testler geçti.
+- PR: bu görevin PR'ı
+
+### Bekleyen adım
+- Gerçek karşılaştırma [C07](C07-Final-CNN-Egitimi.md) ve [C09](C09-Transfer-Learning-Egitimleri.md) çalıştırma klasörleri geldiğinde yapılır. Görev o zaman kapanır.
+
 
 ## Sonuçlar
 
