@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (long lines are notebook text and shell commands)
 """Builds notebooks/teslim.ipynb from docs/report/rapor.md and result-reading code cells.
 
 The notebook trains nothing: it reads the run folders (S01 format) under
@@ -158,6 +159,11 @@ if len(seed_table) > 1:
 CNN_RUN = max(seeds, key=lambda d: load_json(d / "metrics_val.json")["f1_macro"]) if seeds else None
 print("Temsilci CNN:", CNN_RUN)
 if CNN_RUN:
+    hist = pd.DataFrame(load_json(CNN_RUN / "history.json"))
+    hist.index = hist.index + 1
+    hist.index.name = "Epoch"
+    display(Markdown("Eğitim kaydı (her epoch sonunda; en iyi epoch val_loss'un en düşük olduğu satırdır):"))
+    display(hist.round(4))
     report_run(CNN_RUN, f"Özel CNN ({CNN_RUN.name})")
 """
 
@@ -235,6 +241,42 @@ AFTER = {
 }
 
 
+SOURCES = [
+    ("Veri: kopya ve yakın kopya tespiti", "src/sugarcane/data/dedup.py"),
+    ("Veri: grup bazlı bölme", "src/sugarcane/data/split.py"),
+    ("Veri hattı ve veri artırma", "src/sugarcane/data/pipeline.py"),
+    ("Özel CNN modeli", "src/sugarcane/models/cnn.py"),
+    ("Transfer learning modelleri", "src/sugarcane/models/transfer.py"),
+    ("Eğitim betiği (CNN ve transfer modelleri)", "src/sugarcane/training/train.py"),
+    ("Optuna hiperparametre araması", "src/sugarcane/training/hpo.py"),
+    ("Değerlendirme metrikleri, bootstrap ve McNemar", "src/sugarcane/evaluation/metrics.py"),
+    ("Değerlendirme çıktıları (grafikler, raporlar)", "src/sugarcane/evaluation/evaluate.py"),
+    ("Grad-CAM", "src/sugarcane/explain/gradcam.py"),
+]
+
+APPENDIX_INTRO = """## Ek B. Kaynak Kod
+
+Bu defter eğitim yapmaz; eğitim klasörlerini okuyarak sonuçları gösterir. Eğitimler aşağıdaki kodla, Google Colab'da (Tesla T4) şu komutlarla yapılmıştır:
+
+```bash
+# Veri hazırlığı (kopya analizi, bölme, 512 px önbellek)
+python -m sugarcane.cli dedup && python -m sugarcane.cli split && python -m sugarcane.cli prepare
+# Baseline CNN (yerel CPU, test kümesi yüklenmez)
+python -m sugarcane.training.train --config configs/cnn_baseline.yaml --no-test epochs=15 early_stopping_patience=5
+# Optuna araması (45 dakika, deneme başına en fazla 15 epoch)
+python -m sugarcane.training.hpo --base configs/cnn_baseline.yaml --out runs/cnn_hpo --trials 30 --epochs 15 --minutes 45
+# Final CNN
+python -m sugarcane.training.train --config runs/cnn_hpo/best_cnn.yaml seed=42 epochs=40 early_stopping_patience=8
+# Transfer learning: aşama 1 (dondurulmuş gövde) ve aşama 2 (ince ayar)
+python -m sugarcane.training.train --config configs/transfer.yaml model=transfer:EfficientNetV2B0
+python -m sugarcane.training.train --config configs/transfer_finetune.yaml model=transfer:EfficientNetV2B0 fine_tune_from=<aşama 1 klasörü>
+# Her çalıştırmanın değerlendirilmesi
+python -m sugarcane.cli evaluate --run <çalıştırma klasörü>
+```
+
+Aşağıda projenin temel modülleri yer almaktadır."""
+
+
 def split_sections(text: str) -> list[str]:
     parts = re.split(r"(?m)^(?=#{2,3} )", text)
     return [p for p in parts if p.strip()]
@@ -251,6 +293,10 @@ def main() -> None:
         for key, code in AFTER.items():
             if section.startswith(key):
                 cells.append(nbf.v4.new_code_cell(code.strip()))
+    cells.append(nbf.v4.new_markdown_cell(APPENDIX_INTRO))
+    for title, rel in SOURCES:
+        code = (ROOT / rel).read_text(encoding="utf-8").rstrip()
+        cells.append(nbf.v4.new_markdown_cell(f"### {title}\n\n`{rel}`\n\n```python\n{code}\n```"))
     nb = nbf.v4.new_notebook(cells=cells)
     nb.metadata["kernelspec"] = {
         "name": "python3",
