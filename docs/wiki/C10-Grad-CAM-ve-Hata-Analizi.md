@@ -82,7 +82,15 @@ Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın ne
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+### 14.12.2026 · EfficientNetV2B0 (finetune)
+`python -m sugarcane.explain.analysis --run artifacts/runs/EfficientNetV2B0/finetune --image-dir data/processed` → `errors.csv`, `confused_pairs.csv`, `figures/gradcam_grid.jpg`.
+
+- 462 test görüntüsünde 46 hata. En sık karışan çiftler: Mosaic → Healthy (9), Rust → RedRot (5), Mosaic → Yellow, RedRot → Rust, Yellow → Mosaic, Yellow → RedRot, Yellow → Healthy (4'er).
+- Doğru sınıflandırılan Rust, Yellow ve RedRot örneklerinde ısı haritası lezyon bölgelerinde yoğun. Healthy örneğinde etkinliğin bir kısmı arka planda.
+- Yanlış örneklerin güveni düşük (%47–%63). RedRot → Rust hatasında model kırmızı lezyon çizgisine bakıyor; iki sınıfın renk benzerliği karışıklığın nedeni.
+- Not: Izgaradaki Healthy "yanlış" örneği tek görüntü yolunda (`prepare_single_image`) %56 ile Healthy olarak tahmin edildi. Toplu değerlendirmedeki tahminle farkın nedeni, kararsız örneklerde JPEG çözme ve yeniden boyutlandırma yollarının küçük sayısal farklarıdır (E06'da PIL ile TF çözücü arasında en fazla 2,86 gri düzey fark ölçülmüştü).
+
+CNN için aynı analiz final CNN eğitildikten sonra teslim defterinde (`notebooks/teslim.ipynb`) üretilir.
 
 ## Karşılaşılan sorunlar
 

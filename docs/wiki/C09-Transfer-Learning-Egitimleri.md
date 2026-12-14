@@ -66,15 +66,25 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Colab eğitimleri
+- Yapılan: `notebooks/colab_transfer.ipynb` Colab T4 üzerinde çalıştırıldı (Python 3.13, TF 2.21, Keras 3.15). Çalıştırma klasörleri Drive'da `sugarcane/runs/<model>/<aşama>` altında, indirilen kopya `transfer_runs.zip`.
+- Neden (planlanandan sapma): İlk aşama yaklaşık 17–21 dakika sürdü; sekiz eğitimin toplamı 3 saati aşacak ve CNN araması için GPU kalmayacaktı. Yönerge en az dört modeli istiyor, ince ayarı zorunlu tutmuyor. Bu nedenle ince ayar yalnızca EfficientNetV2B0 için yapıldı; MobileNetV3Large ince ayarı başladıktan sonra durduruldu (klasörde `run.json` yok, sonuçlarda kullanılmadı), DenseNet121 ve ResNet50V2 yalnızca dondurulmuş gövdeyle eğitildi.
+- Sonuç / çıktı: Aşağıdaki tablo ve her klasörde E07 çıktıları.
+- PR: rapor PR'ı
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+| Model | Aşama | En iyi / çalışan epoch | Train Acc. | Val Acc. | Test Acc. | Test macro-F1 [%95 GA] | Test MCC | Test ROC AUC | Süre (dk) |
+|---|---|---|---|---|---|---|---|---|---|
+| EfficientNetV2B0 | frozen | 24/29 | 0,876 | 0,835 | 0,794 | 0,792 [0,756–0,825] | 0,746 | 0,966 | 17 |
+| EfficientNetV2B0 | finetune | 20/20 | 0,936 | 0,918 | 0,900 | 0,897 [0,866–0,923] | 0,876 | 0,990 | 16 |
+| MobileNetV3Large | frozen | 29/30 | 0,883 | 0,840 | 0,861 | 0,857 [0,824–0,888] | 0,827 | 0,975 | 19 |
+| DenseNet121 | frozen | 30/30 | 0,886 | 0,840 | 0,855 | 0,852 [0,819–0,883] | 0,819 | 0,980 | 21 |
+| ResNet50V2 | frozen | 26/29 | 0,874 | 0,814 | 0,820 | 0,820 [0,785–0,855] | 0,775 | 0,963 | 18 |
+
+- İnce ayar EfficientNetV2B0'da test macro-F1'i 0,792'den 0,897'ye çıkardı; güven aralıkları örtüşmüyor.
+- DenseNet121 (30/30) ve EfficientNetV2B0 ince ayarı (20/20) en iyi sonuca son epoch'ta ulaştı; epoch sınırı bu modelleri sınırladı.
+- En iyi transfer modeli (doğrulama macro-F1'e göre): EfficientNetV2B0 finetune.
 
 ## Karşılaşılan sorunlar
 
