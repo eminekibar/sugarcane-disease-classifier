@@ -1,0 +1,14 @@
+# Stage 2 of the shared transfer learning recipe (C09): continue from the best
+# stage-1 weights with the body unfrozen (BatchNorm stays in inference mode).
+# Pass fine_tune_from=<stage-1 run folder> on the command line.
+img_size: 224
+resize_method: stretch
+batch_size: 32
+seed: 42
+optimizer: adam
+learning_rate: 0.00001
+weight_decay: 0.0
+epochs: 20
+early_stopping_patience: 5
+reduce_lr_patience: 3
+dropout: 0.3

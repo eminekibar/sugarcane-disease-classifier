@@ -1,0 +1,14 @@
+# Stage 1 of the shared transfer learning recipe (C09): frozen body, new head only.
+# The same file is used for all four models; only `model` changes on the command line.
+img_size: 224
+resize_method: stretch
+batch_size: 32
+seed: 42
+optimizer: adam
+learning_rate: 0.001
+weight_decay: 0.0
+epochs: 30
+early_stopping_patience: 5
+reduce_lr_patience: 3
+dropout: 0.3
+weights: imagenet
