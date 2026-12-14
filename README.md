@@ -1,5 +1,7 @@
 # Sugarcane Disease Classifier
 
+[![CI](https://github.com/eminekibar/sugarcane-disease-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/eminekibar/sugarcane-disease-classifier/actions/workflows/ci.yml)
+
 YAZ20411 Derin Öğrenme dönem projesi. Şeker kamışı yaprak görüntülerini beş sınıfa ayıran derin öğrenme modelleri ve bu modellerden birini kullanan uygulama.
 
 | Sınıf | Açıklama |
