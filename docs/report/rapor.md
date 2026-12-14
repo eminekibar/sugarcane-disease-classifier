@@ -127,17 +127,32 @@ Test kümesi yalnızca son değerlendirmede kullanılmıştır. Hiperparametre a
 
 ### 5.2. Eğitim ortamı
 
-CNN ve transfer modelleri Google Colab üzerinde NVIDIA Tesla T4 GPU (15 GB) ile eğitilmiştir (Python 3.13, TensorFlow 2.21, Keras 3.15). Baseline CNN eğitimi yerel bilgisayarda CPU üzerinde yapılmıştır.
+CNN ve transfer modelleri Google Colab üzerinde NVIDIA Tesla T4 GPU (15 GB) ile eğitilmiştir (Python 3.13, TensorFlow 2.21, Keras 3.15). Baseline CNN eğitimi yerel bilgisayarda (Intel i7-1255U, GPU yok) CPU üzerinde yapılmıştır.
 
 ### 5.3. Baseline CNN
 
-[SONUÇ BEKLENİYOR: baseline val accuracy, val macro-F1, en iyi epoch, epoch süresi]
+Hiperparametre aramasından önce CNN varsayılan parametrelerle (base_filters=32, kernel 3×3, dense=128, dropout 0,3, Adam, öğrenme oranı 1e-3, batch 32) yerel CPU'da 15 epoch eğitilmiştir. Bu çalıştırma test kümesini hiç yüklemez.
+
+**Tablo 4.** Baseline CNN sonuçları (yeniden boyutlandırma: stretch)
+
+| Ölçüt | Değer |
+|---|---|
+| En iyi epoch / çalışan epoch | 13 / 15 |
+| Validation Accuracy | 0,870 |
+| Validation macro-F1 | 0,857 |
+| Validation MCC | 0,842 |
+| En düşük validation loss | 0,355 |
+| Epoch süresi (CPU, i7-1255U) | yaklaşık 205 sn |
+
+İlk denemede doğrulama doğruluğu altı epoch boyunca şans düzeyinde (0,16–0,19) kalırken eğitim doğruluğu 0,75'e çıkmıştır. Aynı ağırlıklar doğrulama kümesinde BatchNormalization eğitim modunda 0,632, çıkarım modunda 0,346 doğruluk vermiştir; yani sorun, BatchNormalization hareketli ortalamalarının (Keras varsayılanı momentum 0,99) hızla değişen ağırlıkların gerisinde kalmasıdır. Momentum 0,9'a indirildikten sonra doğrulama doğruluğu Tablo 4'teki düzeye ulaşmıştır.
+
+Planlanan üç yeniden boyutlandırma yönteminin (stretch, pad, center crop) karşılaştırması zaman kısıtı nedeniyle yapılamamış, tüm modellerde stretch kullanılmıştır. Stretch, en-boy oranını bozarak lezyon şeklini bir miktar değiştirir; ancak görüntünün tamamını korur ve kenardaki lezyonları kesmez.
 
 ### 5.4. Hiperparametre optimizasyonu
 
 Yönergedeki sekiz hiperparametrenin tamamı Optuna ile aranmıştır.
 
-**Tablo 4.** Arama uzayı
+**Tablo 5.** Arama uzayı
 
 | Hiperparametre | Aralık |
 |---|---|
@@ -166,7 +181,7 @@ Her modelde ImageNet ağırlıklı gövde dondurulmuş, üzerine `GlobalAverageP
 - **Aşama 1 (frozen):** Gövde dondurulmuş, yalnızca başlık eğitilir. Adam, öğrenme oranı 1e-3, en fazla 30 epoch, Early Stopping sabrı 5.
 - **Aşama 2 (finetune):** Aşama 1'in en iyi ağırlıklarından devam edilir, gövde açılır (BatchNormalization katmanları çıkarım modunda kalır). Adam, öğrenme oranı 1e-5, en fazla 20 epoch.
 
-**Tablo 5.** Transfer modellerinin parametre sayıları (224×224)
+**Tablo 6.** Transfer modellerinin parametre sayıları (224×224)
 
 | Model | Toplam parametre | Aşama 1'de eğitilen |
 |---|---|---|
