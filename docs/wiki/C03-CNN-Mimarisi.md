@@ -2,11 +2,11 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine (14.12.2026 tarihinde Cemre'den devralındı) |
+| Gözden geçiren | Cemre |
 | Milestone | M2 · Modelleme |
 | Planlanan tarih | 2–4 Aralık 2026 |
-| Branch | `feat/<issue-no>-cnn-builder` |
+| Branch | `feat/15-cnn-builder` |
 | Issue | [#15](https://github.com/eminekibar/sugarcane-disease-classifier/issues/15) |
 
 ## Amaç
@@ -62,17 +62,37 @@ Bu görevi bekleyenler:
 
 ## Uygulama günlüğü
 
-Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
+### 14.12.2026 · Görev devri
+- Yapılan: Görev Cemre'den Emine'ye geçti.
+- Neden: Teslim günü saat 18:10 itibarıyla main dalında CNN kodu yoktu; C05, C06 ve C07 bu göreve bağlı.
+- PR: —
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · `build_cnn` ve birim testleri
+- Yapılan: `src/sugarcane/models/cnn.py` içinde Kapsam maddesindeki mimari yazıldı. Konvolüsyon katmanlarında `use_bias=False` kullanıldı. Son havuzlama katmanının adı `gap`, çıkış katmanı `float32`.
+- Neden: BatchNormalization kendi kaydırma (beta) parametresini eklediği için konvolüsyon biası gereksizdir. `gap` adı C10 Grad-CAM fonksiyonunun varsayılan katmanıdır.
+- Sonuç / çıktı: `tests/test_cnn.py` içinde 25 test: çıktı şekli ve olasılık toplamı, zorunlu katman türleri, blok başına filtre artışı, 224 pikselde 14×14 son öznitelik haritası ve parametre sayısı, HPO aralığının 18 birleşimi, tek batch'te kaybın yarıdan fazla düşmesi, mixed precision'da `float32` çıktı, Grad-CAM uyumu.
+- PR: bu PR
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+Varsayılan parametrelerle (`base_filters=32`, `kernel_size=3`, `dense_units=128`) 224×224 girişte toplam **1.209.061** parametre; bunun 2.176'sı BatchNormalization hareketli ortalamalarıdır (eğitilmez).
+
+| Katman | Tür | Çıktı boyutu | Parametre |
+|---|---|---|---|
+| rescale | Rescaling (1/255) | (224, 224, 3) | 0 |
+| block1_1 / block1_2 | Conv2D 3×3 → BN → ReLU (×2) | (224, 224, 32) | 864 + 9.216 (+256 BN) |
+| block1_pool | MaxPooling2D 2×2 | (112, 112, 32) | 0 |
+| block2_1 / block2_2 | Conv2D → BN → ReLU (×2) | (112, 112, 64) | 18.432 + 36.864 (+512 BN) |
+| block2_pool | MaxPooling2D | (56, 56, 64) | 0 |
+| block3_1 / block3_2 | Conv2D → BN → ReLU (×2) | (56, 56, 128) | 73.728 + 147.456 (+1.024 BN) |
+| block3_pool | MaxPooling2D | (28, 28, 128) | 0 |
+| block4_1 / block4_2 | Conv2D → BN → ReLU (×2) | (28, 28, 256) | 294.912 + 589.824 (+2.048 BN) |
+| block4_pool | MaxPooling2D | (14, 14, 256) | 0 |
+| gap | GlobalAveragePooling2D | (256,) | 0 |
+| fc → fc_bn → ReLU → dropout | Dense(128) → BN → ReLU → Dropout(0.3) | (128,) | 32.768 (+512 BN) |
+| predictions | Dense(5, softmax, float32) | (5,) | 645 |
+
+Aynı son öznitelik haritası Flatten ile kullanılsaydı ilk Dense katmanı 14×14×256×128 ≈ 6,4 milyon parametre içerirdi; bu, modelin geri kalanının beş katından fazladır.
 
 ## Karşılaşılan sorunlar
 
