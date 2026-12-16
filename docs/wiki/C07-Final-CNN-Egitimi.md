@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine (14.12.2026 tarihinde Cemre'den devralındı) |
+| Gözden geçiren | Cemre |
 | Milestone | M2 · Modelleme |
 | Planlanan tarih | 8–9 Aralık 2026 |
 | Branch | `docs/<issue-no>-final-cnn-results` |
@@ -59,15 +59,25 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Final eğitim (tek seed)
+- Yapılan: `notebooks/colab_cnn.ipynb` 5. hücresi, `runs/cnn_hpo/best_cnn.yaml` ile seed 42, en fazla 40 epoch, Early Stopping sabrı 8 (Colab T4). Ardından E07 değerlendirmesi.
+- Neden (planlanandan sapma): Bir eğitim 23 dakika sürdü; üç seed teslim saatine yetişmeyecekti. Seed 43 başladıktan sonra durduruldu, seed 43 ve 44 klasörleri yarım ve kullanılmadı. Temsilci model seçimi tek çalıştırma olduğu için gerekmedi.
+- Sonuç / çıktı: Drive `runs/cnn_final/seed42`, yerel kopya `cnn_runs.zip`.
+- PR: rapor PR'ı
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+| Ölçüt | Değer |
+|---|---|
+| En iyi / çalışan epoch | 30 / 38 |
+| Train / Validation / Test Accuracy | 0,953 / 0,913 / 0,920 |
+| Test Balanced Accuracy | 0,919 [0,892–0,944] |
+| Test macro-F1 | 0,918 [0,891–0,943] |
+| Test MCC | 0,900 [0,868–0,930] |
+| Test ROC AUC (macro OvR) | 0,993 [0,989–0,997] |
+| Parametre | 1.242.981 |
+
+En zayıf sınıf Mosaic (precision 0,805, recall 0,921). Öğrenme eğrilerinde ilk 12 epoch dalgalı; öğrenme oranı düştükçe doğrulama kaybı 0,23 civarında kararlı. Eğitim ve doğrulama doğruluğu farkı yaklaşık 3 puan. Kabul kriterindeki "üç seed'in ortalama tablosu" sağlanamadı.
 
 ## Karşılaşılan sorunlar
 

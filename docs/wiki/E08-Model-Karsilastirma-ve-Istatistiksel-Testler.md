@@ -80,7 +80,20 @@ Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın ne
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+### 14.12.2026 · Karşılaştırma
+Teslim defterinde (`notebooks/teslim.ipynb`, 7.3) `comparison_table` ve `mcnemar_table` ile üretildi. Referans: final CNN (seed 42). Transfer modellerinden doğrulama macro-F1'i en yüksek aşama alındı.
+
+| Model | Test Acc. | F1 | MCC | ROC AUC | Parametre |
+|---|---|---|---|---|---|
+| CNN | 0,920 | 0,918 | 0,900 | 0,993 | 1.242.981 |
+| EfficientNetV2B0 (finetune) | 0,900 | 0,897 | 0,876 | 0,990 | 5.925.717 |
+| MobileNetV3Large (frozen) | 0,861 | 0,857 | 0,827 | 0,975 | 3.001.157 |
+| DenseNet121 (frozen) | 0,855 | 0,852 | 0,819 | 0,980 | 7.042.629 |
+| ResNet50V2 (frozen) | 0,820 | 0,820 | 0,775 | 0,963 | 23.575.045 |
+
+McNemar (Holm): CNN–EfficientNetV2B0 p = 0,298 (anlamlı değil); MobileNetV3Large 0,004; DenseNet121 0,004; ResNet50V2 < 0,001.
+
+CPU çıkarım süresi ölçümü yerel makinede 16 dakikada tamamlanmadığı için durduruldu ve teslim defterinde kapatıldı (`measure_latency=False`). Nedeni araştırılacak.
 
 ## Karşılaşılan sorunlar
 

@@ -93,7 +93,17 @@ Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın ne
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur: en iyi parametreler, en iyi val macro-F1, deneme istatistikleri.
+5 deneme, 5 tamamlandı, 0 budandı; süre 50 dakika (Colab T4, deneme başına yaklaşık 10 dakika).
+
+| Deneme | Val macro-F1 | lr | Batch | Optimizer | Dropout | Kernel | Filtre | Dense | Weight decay |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0,823 | 5,6e-4 | 16 | adam | 0,2 | 5 | 16 | 256 | 1e-3 |
+| 1 | 0,804 | 1,9e-4 | 64 | adam | 0,5 | 3 | 32 | 256 | 1e-3 |
+| 2 | 0,890 | 1,2e-4 | 16 | rmsprop | 0,3 | 3 | 32 | 256 | 1e-3 |
+| 3 | **0,907** | 5,2e-4 | 32 | rmsprop | 0,2 | 3 | 32 | 256 | 0 |
+| 4 | 0,836 | 4,2e-4 | 32 | adam | 0,3 | 3 | 16 | 256 | 1e-3 |
+
+En iyi parametreler (`best_cnn.yaml`, Drive'da `runs/cnn_hpo`): deneme 3. Kabul kriterindeki "en az 30 deneme" sağlanamadı; neden Uygulama günlüğünde. Beş denemeyle parametre önemi güvenilir değildir, grafikler yalnızca bilgi amaçlıdır.
 
 ## Karşılaşılan sorunlar
 

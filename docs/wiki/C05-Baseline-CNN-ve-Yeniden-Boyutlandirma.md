@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 |---|---|
-| Sorumlu | Cemre |
-| Gözden geçiren | Emine |
+| Sorumlu | Emine (14.12.2026 tarihinde Cemre'den devralındı) |
+| Gözden geçiren | Cemre |
 | Milestone | M2 · Modelleme |
 | Planlanan tarih | 5 Aralık 2026 |
 | Branch | `docs/<issue-no>-baseline-and-resize-method` |
@@ -58,15 +58,24 @@ Bu görevi bekleyenler:
 
 Görev sahibi her çalışma adımını aşağıdaki biçimde ekler. Kararın nedeni yazılmadan adım tamamlanmış sayılmaz.
 
-### GG.AA.YYYY · Adım başlığı
-- Yapılan:
-- Neden:
-- Sonuç / çıktı:
-- PR:
+### 14.12.2026 · Baseline eğitimi (yalnızca stretch)
+- Yapılan: `configs/cnn_baseline.yaml` ile varsayılan CNN yerel CPU'da en fazla 15 epoch, `--no-test` ile eğitildi.
+- Neden (planlanandan sapma): Görev teslim günü devralındı; CPU'da bir epoch yaklaşık 205 saniye sürdüğü için üç yöntemin karşılaştırması (yaklaşık 2,5 saat) yapılamadı. Colab GPU'su transfer eğitimleri ve HPO için kullanıldı. Tüm modellerde `stretch` kullanıldı.
+- Sonuç / çıktı: İlk denemede BatchNorm hareketli ortalama sorunu bulundu ([C03](C03-CNN-Mimarisi.md) "Karşılaşılan sorunlar"). Düzeltilmiş modelle sonuçlar aşağıda.
+- PR: rapor PR'ı
 
 ## Sonuçlar
 
-Görev kapanırken doldurulur.
+| Ölçüt | Değer |
+|---|---|
+| En iyi epoch / çalışan epoch | 13 / 15 |
+| Val accuracy | 0,870 |
+| Val macro-F1 | 0,857 |
+| Val MCC | 0,842 |
+| En düşük val loss | 0,355 |
+| Epoch süresi (CPU) | yaklaşık 205 sn (toplam 3075 sn) |
+
+En iyi epoch 15 epoch sınırına yakın; model daha uzun eğitilirse doğrulama sonucunun artması beklenir. Final eğitimde (C07) sınır 40 epoch'tur.
 
 ## Karşılaşılan sorunlar
 
