@@ -55,7 +55,7 @@ def build_app(run: Path) -> gr.Interface:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="sugarcane.app")
-    ap.add_argument("--run", default="artifacts/runs/EfficientNetV2B0/finetune")
+    ap.add_argument("--run", default="artifacts/runs/cnn_final/seed42")
     ap.add_argument("--port", type=int, default=7860)
     a = ap.parse_args(argv)
     build_app(Path(a.run)).launch(server_port=a.port, inbrowser=False)
